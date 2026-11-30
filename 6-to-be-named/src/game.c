@@ -4839,6 +4839,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
     static const f32 WALL_X_OFFSET = 100.0f;
     static const f32 WALL_WIDTH = 300;
     static HookId HOOK_CANDIDATE = Hook_NULLID;
+    static f32 PLAYER_Y_MOVEMENT = 0.0f;
 
     f64 dt = gstate->dt;
 
@@ -4872,6 +4873,8 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
             cur_y += y_step;
             hook->pos = Vec3Lit(x, cur_y, 0);
         }
+
+        PLAYER_Y_MOVEMENT = 0.0f;
     }
 
     if (gstate->update) {
@@ -4960,6 +4963,8 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 if (controller->action_down.pressed) {
                                     PLAYER.hook_id = hook_candidate->id;
                                     hooked_first = true;
+                                    // TODO: This needs to be tweaked more.
+                                    SCORE += ((i32)PLAYER_Y_MOVEMENT) % 100;
                                 } else {
                                     HOOK_CANDIDATE = hook_candidate->id;
                                 }
@@ -4998,6 +5003,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                             if (launched) {
                                 PLAYER.hook_id = Hook_NULLID;
+                                PLAYER_Y_MOVEMENT = 0.0f;
                             }
 
                             {
@@ -5020,6 +5026,9 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     PLAYER.v.x *= -0.8;
                                 }
                             }
+
+                            f32 y_movement = PLAYER.pos.y - POS_PREV.y;
+                            PLAYER_Y_MOVEMENT += f32max(y_movement, 0.0f);
                         }
 
                         break;
