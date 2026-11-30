@@ -4939,7 +4939,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 ShapeSetCircle(&player_shape_local, CircleLit(Vec2Len(Vec2Lit(5, 5))));
 
                                 Shape hook_shape_local = {0};
-                                ShapeSetCircle(&hook_shape_local, CircleLit(20));
+                                ShapeSetCircle(&hook_shape_local, CircleLit(28));
 
                                 Shape player_shape = ShapeTransform(&player_shape_local, Vec3LitAll(1), PLAYER.pos);
                                 for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
