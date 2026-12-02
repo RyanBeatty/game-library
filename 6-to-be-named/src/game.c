@@ -5042,8 +5042,14 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                 }
 
-                gstate->camera.eye.y = PLAYER.pos.y;
-                gstate->camera.target.y = gstate->camera.eye.y;
+                // Camera update
+                {
+                    Hook* hook = HookPoolGet(hooks, PLAYER.hook_id);
+                    if (!hook) {
+                        gstate->camera.eye.y = PLAYER.pos.y;
+                        gstate->camera.target.y = gstate->camera.eye.y;
+                    }
+                }
 
                 // Update graphics
                 {
