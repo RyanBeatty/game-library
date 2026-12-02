@@ -5044,12 +5044,11 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                 // Camera update
                 {
-                    Hook* hook = HookPoolGet(hooks, PLAYER.hook_id);
-                    if (!hook) {
-                        // TODO: switch to smooth lerp
-                        gstate->camera.eye.y = f32lerp(gstate->camera.eye.y, PLAYER.pos.y, 0.08f);
+                    LCamera* camera = &gstate->camera;
+                    if (PLAYER.pos.y >= camera->eye.y + 5.0f) {
+                        camera->eye.y = f32lerp(camera->eye.y, PLAYER.pos.y, 0.03f);
                     } else {
-                        gstate->camera.eye.y += 5.0f * dt;
+                        camera->eye.y += 5.0f * dt;
                     }
                     gstate->camera.target.y = gstate->camera.eye.y;
                 }
