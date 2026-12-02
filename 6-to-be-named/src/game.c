@@ -5204,14 +5204,9 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     // Intentional fallthrough
                     case GP_NEW_GAME:
                     case GP_START_SCREEN: {
-                        TextBox textbox =
-                            LFontMeasureStr8Quad(GetLFontClosest(12.0f), Str8Lit("Press [SPACE] To Start"));
-                        DrawTextBox(&textbox, Vec2Lit(0, 0), LBLACK, TEXT_ALIGN_CENTER);
                         break;
                     }
                     case GP_GAME_OVER: {
-                        TextBox textbox = LFontMeasureStr8Quad(GetLFontClosest(12.0f), Str8Lit("GAME OVER"));
-                        DrawTextBox(&textbox, Vec2Lit(0, 0), LBLACK, TEXT_ALIGN_CENTER);
                         break;
                     }
                     default: {
@@ -5230,10 +5225,30 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                 BeginShaderPass(GetDefaultShader(), load_action, Mat4Identity(), gstate->world_proj,
                                 GetDefaultRenderTarget());
 
-                if (gstate->phase == GP_PLAYING) {
-                    for (i32 i = 1; i >= -1; i -= 2) {
-                        DrawQuad(Vec3Lit(i * (WALL_X_OFFSET + 0.5f * WALL_WIDTH), 0, -1), WALL_WIDTH, 500,
-                                 Mat4Identity(), LBLACK);
+                switch (gstate->phase) {
+                    case GP_PLAYING: {
+                        // Black side walls.
+                        for (i32 i = 1; i >= -1; i -= 2) {
+                            DrawQuad(Vec3Lit(i * (WALL_X_OFFSET + 0.5f * WALL_WIDTH), 0, -1), WALL_WIDTH, 500,
+                                     Mat4Identity(), LBLACK);
+                        }
+                        break;
+                    }
+                    // Intentional fallthrough
+                    case GP_NEW_GAME:
+                    case GP_START_SCREEN: {
+                        TextBox textbox =
+                            LFontMeasureStr8Quad(GetLFontClosest(12.0f), Str8Lit("Press [SPACE] To Start"));
+                        DrawTextBox(&textbox, Vec2Lit(0, 0), LBLACK, TEXT_ALIGN_CENTER);
+                        break;
+                    }
+                    case GP_GAME_OVER: {
+                        TextBox textbox = LFontMeasureStr8Quad(GetLFontClosest(12.0f), Str8Lit("GAME OVER"));
+                        DrawTextBox(&textbox, Vec2Lit(0, 0), LBLACK, TEXT_ALIGN_CENTER);
+                        break;
+                    }
+                    default: {
+                        Assert(0);
                     }
                 }
 
