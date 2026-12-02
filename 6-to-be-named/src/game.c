@@ -4840,6 +4840,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
     static const f32 WALL_WIDTH = 300;
     static HookId HOOK_CANDIDATE = Hook_NULLID;
     static f32 PLAYER_Y_MOVEMENT = 0.0f;
+    static f32 CAMERA_Y_OFFSET = 80.0f;
 
     f64 dt = gstate->dt;
 
@@ -4887,6 +4888,8 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                     case GP_NEW_GAME: {
                         SCORE = 0;
+                        gstate->camera.eye.y = PLAYER.pos.y + CAMERA_Y_OFFSET;
+
                         break;
                     }
                     case GP_GAME_OVER: {
@@ -5031,6 +5034,17 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                             PLAYER_Y_MOVEMENT += f32max(y_movement, 0.0f);
                         }
 
+                        // Camera update
+                        {
+                            LCamera* camera = &gstate->camera;
+                            if (PLAYER.pos.y >= camera->eye.y - CAMERA_Y_OFFSET) {
+                                camera->eye.y = f32lerp(camera->eye.y, PLAYER.pos.y + CAMERA_Y_OFFSET, 0.03f);
+                            } else {
+                                camera->eye.y += 5.0f * dt;
+                            }
+                            gstate->camera.target.y = gstate->camera.eye.y;
+                        }
+
                         break;
                     }
                     case PP_PRESSED: {
@@ -5040,17 +5054,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         PlatformLog(LLOG_ERROR, "Unknown playing phase: %d", PLAYING_PHASE_TO_BE);
                         Assert(0);
                     }
-                }
-
-                // Camera update
-                {
-                    LCamera* camera = &gstate->camera;
-                    if (PLAYER.pos.y >= camera->eye.y + 5.0f) {
-                        camera->eye.y = f32lerp(camera->eye.y, PLAYER.pos.y, 0.03f);
-                    } else {
-                        camera->eye.y += 5.0f * dt;
-                    }
-                    gstate->camera.target.y = gstate->camera.eye.y;
                 }
 
                 // Update graphics
