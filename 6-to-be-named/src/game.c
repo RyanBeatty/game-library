@@ -4830,17 +4830,27 @@ typedef struct {
 
 static Rope ROPES[4] = {0};
 
+static const f32 WALL_X_OFFSET = 100.0f;
+
+static void SpawnHookAt(HookPool* hooks, f32 y) {
+    f32 hook_x_bound = WALL_X_OFFSET - 20;
+
+    Hook* hook = HookPoolNew(hooks);
+    f32 x = f32randab(-hook_x_bound, hook_x_bound);
+    hook->pos = Vec3Lit(x, y, 0);
+}
+
 static void SceneMainTick(GameState* gstate, GameInput* input) {
     static i32 SCORE = 0;
     static i32 HIGH_SCORE = 0;
     static PlayingPhase PLAYING_PHASE = PP_PLAYING;
     static PlayingPhase PLAYING_PHASE_TO_BE = PP_PLAYING;
     static Ball PLAYER = {0};
-    static const f32 WALL_X_OFFSET = 100.0f;
     static const f32 WALL_WIDTH = 300;
     static HookId HOOK_CANDIDATE = Hook_NULLID;
     static f32 PLAYER_Y_MOVEMENT = 0.0f;
     static f32 CAMERA_Y_OFFSET = 80.0f;
+    static f32 HOOK_Y_STEP = 40.0f;
 
     f64 dt = gstate->dt;
 
@@ -4865,14 +4875,10 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
         PLAYER.hook_id = first_hook;
 
         i32 nhooks_to_generate = 100;
-        f32 hook_x_bound = WALL_X_OFFSET - 20;
         f32 cur_y = 0;
-        f32 y_step = 40.0f;
         for (i32 i = 1; i < nhooks_to_generate; ++i) {
-            Hook* hook = HookPoolNew(hooks);
-            f32 x = f32randab(-hook_x_bound, hook_x_bound);
-            cur_y += y_step;
-            hook->pos = Vec3Lit(x, cur_y, 0);
+            cur_y += HOOK_Y_STEP;
+            SpawnHookAt(hooks, cur_y);
         }
 
         PLAYER_Y_MOVEMENT = 0.0f;
@@ -5029,6 +5035,21 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     PLAYER.v.x *= -0.8;
                                 }
                             }
+
+                            // // Update hooks
+                            // {
+                            //     f32 half_height = gstate->render_dims.y * 0.5f;
+                            //     f32 killzone_buffer = 25.0f;
+
+                            //     f32 max_y =
+                            //     for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
+
+                            //         // if (hook->pos.y < killzone_buffer) {
+                            //         //     hook->cleanup = true;
+                            //         //     f32 max_y =
+                            //         // }
+                            //     }
+                            // }
 
                             f32 y_movement = PLAYER.pos.y - POS_PREV.y;
                             PLAYER_Y_MOVEMENT += f32max(y_movement, 0.0f);
