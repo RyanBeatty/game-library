@@ -5050,7 +5050,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                             gstate->camera.target.y = gstate->camera.eye.y;
 
                             f32 half_height = gstate->render_dims.y * 0.5f;
-                            f32 killzone_buffer = 5.0f;
+                            f32 killzone_buffer = 20.0f;
                             if (PLAYER.pos.y <= camera->eye.y - half_height + killzone_buffer) {
                                 gstate->phase_to_be = GP_GAME_OVER;
                             }
