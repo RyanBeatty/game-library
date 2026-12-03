@@ -4874,7 +4874,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
         PLAYER.pos.x += 10;
         PLAYER.hook_id = first_hook;
 
-        i32 nhooks_to_generate = 100;
+        i32 nhooks_to_generate = 20;
         f32 cur_y = 0;
         for (i32 i = 1; i < nhooks_to_generate; ++i) {
             cur_y += HOOK_Y_STEP;
@@ -5036,20 +5036,23 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 }
                             }
 
-                            // // Update hooks
-                            // {
-                            //     f32 half_height = gstate->render_dims.y * 0.5f;
-                            //     f32 killzone_buffer = 25.0f;
+                            // Update hooks
+                            {
+                                f32 half_height = gstate->render_dims.y * 0.5f;
 
-                            //     f32 max_y =
-                            //     for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
+                                f32 cur_max_y = F32_MIN;
+                                for (Hook* cur_hook = NULL; HookPoolNextActive(hooks, &cur_hook);) {
+                                    cur_max_y = f32max(cur_max_y, cur_hook->pos.y);
+                                }
 
-                            //         // if (hook->pos.y < killzone_buffer) {
-                            //         //     hook->cleanup = true;
-                            //         //     f32 max_y =
-                            //         // }
-                            //     }
-                            // }
+                                for (Hook* cur_hook = NULL; HookPoolNextActive(hooks, &cur_hook);) {
+                                    if (cur_hook->pos.y <= gstate->camera.eye.y - half_height) {
+                                        cur_hook->cleanup = true;
+                                        cur_max_y += HOOK_Y_STEP;
+                                        SpawnHookAt(hooks, cur_max_y);
+                                    }
+                                }
+                            }
 
                             f32 y_movement = PLAYER.pos.y - POS_PREV.y;
                             PLAYER_Y_MOVEMENT += f32max(y_movement, 0.0f);
