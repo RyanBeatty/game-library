@@ -5034,10 +5034,15 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                             PLAYER_Y_MOVEMENT += f32max(y_movement, 0.0f);
                         }
 
-                        // Camera update
+                        // update Camera
                         {
+                            Hook* hook = HookPoolGet(hooks, PLAYER.hook_id);
+
+                            // Maybe needs some more tweaking. like should there be a smaller zone where we don't
+                            // follow.
                             LCamera* camera = &gstate->camera;
-                            if (PLAYER.pos.y >= camera->eye.y - CAMERA_Y_OFFSET) {
+                            if (PLAYER.pos.y >= camera->eye.y - CAMERA_Y_OFFSET && !hook) {
+                                // This should be smooth lerp.
                                 camera->eye.y = f32lerp(camera->eye.y, PLAYER.pos.y + CAMERA_Y_OFFSET, 0.03f);
                             } else {
                                 camera->eye.y += 5.0f * dt;
