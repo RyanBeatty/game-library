@@ -3636,9 +3636,12 @@ LCORE TextBox LFontMeasureStr8Quad(LFont font, Str8 str) {
 ////////////////////////////////////////////////////////////
 // S:Sound
 
-#define SOUND_LIST                         \
-    SOUNDX(BEEP, "assets/sounds/beep.wav") \
-    SOUNDX(LOSE_GAME, "assets/sounds/LOSE_GAME.wav")
+#define SOUND_LIST                                   \
+    SOUNDX(BEEP, "assets/sounds/beep.wav")           \
+    SOUNDX(LOSE_GAME, "assets/sounds/LOSE_GAME.wav") \
+    SOUNDX(LAUNCH, "assets/sounds/LAUNCH.wav")       \
+    SOUNDX(HOOKED, "assets/sounds/HOOKED.wav")       \
+    SOUNDX(BUMP, "assets/sounds/BUMP.wav")
 
 typedef enum {
     SOUND_NONE = 0,
@@ -4974,6 +4977,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     hooked_first = true;
                                     // TODO: This needs to be tweaked more.
                                     SCORE += ((i32)PLAYER_Y_MOVEMENT) % 100;
+                                    PlatformPlaySound(GetSound(SOUND_HOOKED), 0);
                                 } else {
                                     HOOK_CANDIDATE = hook_candidate->id;
                                 }
@@ -5013,6 +5017,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                             if (launched) {
                                 PLAYER.hook_id = Hook_NULLID;
                                 PLAYER_Y_MOVEMENT = 0.0f;
+                                PlatformPlaySound(GetSound(SOUND_LAUNCH), 0);
                             }
 
                             {
@@ -5033,6 +5038,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 if (collides) {
                                     PLAYER.pos = POS_PREV;
                                     PLAYER.v.x *= -0.8;
+                                    PlatformPlaySound(GetSound(SOUND_BUMP), 0);
                                 }
                             }
 
