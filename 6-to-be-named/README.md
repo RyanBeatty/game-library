@@ -6,6 +6,10 @@ GOALS
 
 
 TAKEAWAYS FOR NEXT GAME
+* Entity Pools
+    * What I'm finding is that for each type of custom entity struct, I end up implementing mostly the same set of functions (init, tick, draw, and then cleanup but thats normally just the default)
+    * The tedious part is that I need to edit the callsites of like the 5 places where I need to call the pool functions. I really just want to implement the 4 functions directly and have them in game
+    * I should use some sort of x macro trick here. I think this is sort of what Billy Basso was getting at.
 * WE SHOULD ONLY HAVE ONE RENDER PASS AND THEN ALSO REMOVE THE UPSCALING DRAW CALL. It should work like so:
     * author asset sizes and positions at some fixed resolution (idk say like 640 x 320)
     * render to an offscreen texture that is the same size as the final resolution (say 1920 x 1080)

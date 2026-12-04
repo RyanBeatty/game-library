@@ -3853,6 +3853,41 @@ LCORE void ParticleSystemDraw() {
 }
 
 ////////////////////////////////////////////////////////////
+
+DEFINE_GEN_ID(PopNumber);
+typedef struct {
+    DEFINE_POOL_FIELDS(PopNumber);
+
+    Vec3 pos;
+    Vec4 tint;
+    f32 fontsize;
+
+    f32 value;
+
+    f64 lifetime;
+    f64 life_acc;
+} PopNumber;
+DEFINE_POOL(PopNumber);
+
+static void PopNumberPoolTick(PopNumberPool* numbers, f64 dt) {
+    for (PopNumber* number = NULL; PopNumberPoolNextActive(numbers, &number);) {
+        number->life_acc += dt;
+        number->cleanup = number->life_acc >= number->lifetime;
+    }
+}
+
+static void PopNumberPoolDraw(PopNumberPool* numbers) {
+    char buffer[256] = {0};
+    for (PopNumber* number = NULL; PopNumberPoolNextActive(numbers, &number);) {
+        memset(buffer, 0, sizeof(buffer));
+        snprintf(buffer, sizeof(buffer) - 1, "%0.2f", number->value);
+        Str8 str = Str8FromC(buffer);
+        TextBox box = LFontMeasureStr8Quad(GetLFontClosest(number->fontsize), str);
+        DrawTextBox(&box, Vec3ToVec2(number->pos), number->tint, TEXT_ALIGN_CENTER);
+    }
+}
+
+////////////////////////////////////////////////////////////
 // s:easing
 
 // typedef enum {
@@ -4671,6 +4706,8 @@ typedef struct GameState {
     GamePhase phase;
     GamePhase phase_to_be;
 
+    PopNumberPool numbers;
+
 } GameState;
 
 static GameState GState;
@@ -4885,6 +4922,8 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
         }
 
         PLAYER_Y_MOVEMENT = 0.0f;
+
+        gstate->numbers = NewPopNumberPool(&gstate->perm, 4);
     }
 
     if (gstate->update) {
@@ -4976,7 +5015,17 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     PLAYER.hook_id = hook_candidate->id;
                                     hooked_first = true;
                                     // TODO: This needs to be tweaked more.
-                                    SCORE += ((i32)PLAYER_Y_MOVEMENT) % 100;
+                                    i32 score_inc = ((i32)PLAYER_Y_MOVEMENT) % 100;
+                                    SCORE += score_inc;
+
+                                    PopNumber* number = PopNumberPoolNew(&gstate->numbers);
+                                    number->pos = PLAYER.pos;
+                                    number->pos.y += 20;
+                                    number->fontsize = 12;
+                                    number->tint = LYELLOW;
+                                    number->lifetime = 1.0f;
+                                    number->value = score_inc;
+
                                     PlatformPlaySound(GetSound(SOUND_HOOKED), 0);
                                 } else {
                                     HOOK_CANDIDATE = hook_candidate->id;
@@ -5203,6 +5252,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
             // }
         }
 
+        PopNumberPoolTick(&gstate->numbers, dt);
         ParticleSystemTick(dt);
     }
 
@@ -5249,6 +5299,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                 }
 
+                PopNumberPoolDraw(&gstate->numbers);
                 ParticleSystemDraw();
                 EndShaderPass();
             }
@@ -5356,6 +5407,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
     }
 
     // Tick Cleanup
+    PopNumberPoolCleanup(&gstate->numbers);
     ParticleSystemCleanup();
     HookPoolCleanup(hooks);
 }
