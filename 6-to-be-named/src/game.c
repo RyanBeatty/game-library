@@ -3861,8 +3861,9 @@ typedef struct {
     Vec3 pos;
     Vec4 tint;
     f32 fontsize;
+    Vec3 v;
 
-    f32 value;
+    i32 value;
 
     f64 lifetime;
     f64 life_acc;
@@ -3873,6 +3874,7 @@ static void PopNumberPoolTick(PopNumberPool* numbers, f64 dt) {
     for (PopNumber* number = NULL; PopNumberPoolNextActive(numbers, &number);) {
         number->life_acc += dt;
         number->cleanup = number->life_acc >= number->lifetime;
+        number->pos = Vec3Add(number->pos, Vec3Scale(number->v, dt));
     }
 }
 
@@ -3880,10 +3882,15 @@ static void PopNumberPoolDraw(PopNumberPool* numbers) {
     char buffer[256] = {0};
     for (PopNumber* number = NULL; PopNumberPoolNextActive(numbers, &number);) {
         memset(buffer, 0, sizeof(buffer));
-        snprintf(buffer, sizeof(buffer) - 1, "%d", (i32)number->value);
+        snprintf(buffer, sizeof(buffer) - 1, "%d", number->value);
         Str8 str = Str8FromC(buffer);
         TextBox box = LFontMeasureStr8Quad(GetLFontClosest(number->fontsize), str);
-        DrawTextBox(&box, Vec3ToVec2(number->pos), number->tint, TEXT_ALIGN_CENTER);
+
+        f64 life_pct = f32lerp_pct(0.0f, number->lifetime, number->life_acc);
+        Vec4 tint = number->tint;
+        tint.a = f32lerp(number->tint.a, 0.0f, life_pct);
+
+        DrawTextBox(&box, Vec3ToVec2(number->pos), tint, TEXT_ALIGN_CENTER);
     }
 }
 
