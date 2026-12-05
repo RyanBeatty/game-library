@@ -5026,9 +5026,11 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     SCORE += score_inc;
 
                                     PopNumber* number = PopNumberPoolNew(&gstate->numbers);
-                                    number->pos = PLAYER.pos;
-                                    number->pos.y += 5;
+                                    number->pos = hook_candidate->pos;
+                                    number->pos.y += 8;
+                                    number->pos.x += 5;
                                     number->pos.z += 1;
+                                    number->v = Vec3Lit(3, 1.5, 0);
                                     number->fontsize = 6;
                                     number->tint = LYELLOW;
                                     number->lifetime = 1.0f;
