@@ -5020,8 +5020,9 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                                     PopNumber* number = PopNumberPoolNew(&gstate->numbers);
                                     number->pos = PLAYER.pos;
-                                    number->pos.y += 20;
-                                    number->fontsize = 12;
+                                    number->pos.y += 5;
+                                    number->pos.z += 1;
+                                    number->fontsize = 6;
                                     number->tint = LYELLOW;
                                     number->lifetime = 1.0f;
                                     number->value = score_inc;
