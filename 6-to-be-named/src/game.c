@@ -5030,7 +5030,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     number->pos.y += 8;
                                     number->pos.x += 5;
                                     number->pos.z = PLAYER.pos.z + 1;
-                                    number->v = Vec3Lit(3, 1.5, 0);
+                                    number->v = Vec3Lit(3.0f, 6.0f, 0);
                                     number->fontsize = 6;
                                     number->tint = LYELLOW;
                                     number->lifetime = 1.0f;
