@@ -3882,7 +3882,7 @@ static void PopNumberPoolDraw(PopNumberPool* numbers) {
     char buffer[256] = {0};
     for (PopNumber* number = NULL; PopNumberPoolNextActive(numbers, &number);) {
         memset(buffer, 0, sizeof(buffer));
-        snprintf(buffer, sizeof(buffer) - 1, "%d", number->value);
+        snprintf(buffer, sizeof(buffer) - 1, "%+d", number->value);
         Str8 str = Str8FromC(buffer);
         TextBox box = LFontMeasureStr8Quad(GetLFontClosest(number->fontsize), str);
 
@@ -5029,7 +5029,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     number->pos = hook_candidate->pos;
                                     number->pos.y += 8;
                                     number->pos.x += 5;
-                                    number->pos.z += 1;
+                                    number->pos.z = PLAYER.pos.z + 1;
                                     number->v = Vec3Lit(3, 1.5, 0);
                                     number->fontsize = 6;
                                     number->tint = LYELLOW;
