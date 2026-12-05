@@ -3880,7 +3880,7 @@ static void PopNumberPoolDraw(PopNumberPool* numbers) {
     char buffer[256] = {0};
     for (PopNumber* number = NULL; PopNumberPoolNextActive(numbers, &number);) {
         memset(buffer, 0, sizeof(buffer));
-        snprintf(buffer, sizeof(buffer) - 1, "%0.2f", number->value);
+        snprintf(buffer, sizeof(buffer) - 1, "%d", (i32)number->value);
         Str8 str = Str8FromC(buffer);
         TextBox box = LFontMeasureStr8Quad(GetLFontClosest(number->fontsize), str);
         DrawTextBox(&box, Vec3ToVec2(number->pos), number->tint, TEXT_ALIGN_CENTER);
