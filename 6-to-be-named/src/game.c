@@ -4919,6 +4919,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                     case GP_NEW_GAME: {
                         SCORE = 0;
+                        HookPoolZero(hooks);
                         HookId first_hook = Hook_NULLID;
                         {
                             Hook* hook = HookPoolNew(hooks);
@@ -4929,7 +4930,8 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         Ball ball_zero = {0};
                         PLAYER = ball_zero;
                         PLAYER.pos.y = 20;
-                        PLAYER.pos.x += 10;
+                        f32 posns[] = {10, -10, 15, -15};
+                        PLAYER.pos.x += posns[i32randab(0, ArraySizeOf(posns) - 1)];
                         PLAYER.hook_id = first_hook;
 
                         i32 nhooks_to_generate = 20;
@@ -5083,11 +5085,9 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 f32 player_min_x = PLAYER.pos.x - 5;
                                 f32 player_max_x = PLAYER.pos.x + 5;
 
-                                bool collides_right = false;
                                 bool collides = false;
                                 if (player_max_x >= WALL_X_OFFSET) {
                                     collides = true;
-                                    collides_right = true;
                                     // PlatformLog(LLOG_INFO, "Collide Right");
                                 } else if (player_min_x <= -WALL_X_OFFSET) {
                                     collides = true;

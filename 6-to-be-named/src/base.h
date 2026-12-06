@@ -233,6 +233,7 @@ static i32 I32FromStr8(Str8 s, bool* ok);
 #define POOL_NEXTACTIVE(type) CONCAT(POOL(type), NextActive)
 #define POOL_NEW(type) CONCAT(POOL(type), New)
 #define POOL_CLEANUP(type) CONCAT(POOL(type), Cleanup)
+#define POOL_ZERO(type) CONCAT(POOL(type), Zero)
 #define POOL_ZEROENTRY(type) CONCAT(POOL(type), ZERO_ENTRY)
 #define POOL_GET(type) CONCAT(POOL(type), Get)
 
@@ -257,9 +258,12 @@ static i32 I32FromStr8(Str8 s, bool* ok);
         isize cap;                                                                                \
     } POOL(type);                                                                                 \
                                                                                                   \
+    static const type POOL_ZEROENTRY(type) = {0};                                                 \
+                                                                                                  \
     LCORE void POOL_INIT(type)(POOL(type) * pool, type * data, isize cap) {                       \
         pool->cap = cap;                                                                          \
         pool->data = data;                                                                        \
+        /* TODO: Should maybe call the zero() function here */                                    \
         for (isize i = 0; i < pool->cap; ++i) {                                                   \
             pool->data[i].id.idx = i;                                                             \
         }                                                                                         \
@@ -297,7 +301,6 @@ static i32 I32FromStr8(Str8 s, bool* ok);
     }                                                                                             \
                                                                                                   \
     LCORE type* POOL_NEW(type)(POOL(type) * pool) {                                               \
-        static const type POOL_ZEROENTRY(type) = {0};                                             \
         type* choice = NULL;                                                                      \
         bool found = POOL_NEXTFREE(type)(pool, &choice);                                          \
         Assert(found);                                                                            \
@@ -316,6 +319,13 @@ static i32 I32FromStr8(Str8 s, bool* ok);
                 /* Inc generation so that existing handles to this object will resolve to null */ \
                 ++cur->id.generation;                                                             \
             }                                                                                     \
+        }                                                                                         \
+    }                                                                                             \
+                                                                                                  \
+    LCORE void POOL_ZERO(type)(POOL(type) * pool) {                                               \
+        for (isize i = 0; i < pool->cap; ++i) {                                                   \
+            pool->data[i] = POOL_ZEROENTRY(type);                                                 \
+            pool->data[i].id.idx = i;                                                             \
         }                                                                                         \
     }                                                                                             \
                                                                                                   \
