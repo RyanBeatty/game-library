@@ -4865,7 +4865,7 @@ static const RGBA COLOR_ROLES[COLOR_COUNT] = {[COLOR_NONE] = LBLACK,
 #undef COLORX
 };
 
-#define GetColorRole(role) (COLOR_ROLES[(role)])
+#define GetColor(role) (COLOR_ROLES[(role)])
 
 DEFINE_GEN_ID(Hook);
 typedef struct {
@@ -5062,7 +5062,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     number->pos.z = PLAYER.pos.z + 1;
                                     number->v = Vec3Lit(3.0f, 6.0f, 0);
                                     number->fontsize = 6;
-                                    number->tint = GetColorRole(COLOR_POP_NUMBER);
+                                    number->tint = GetColor(COLOR_POP_NUMBER);
                                     number->lifetime = 1.0f;
                                     number->value = score_inc;
 
@@ -5189,7 +5189,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     PLAYER.gfx.pos = PLAYER.pos;
                     PLAYER.gfx.dims = Vec2Lit(10, 10);
                     PLAYER.gfx.orient = Mat4Identity();
-                    PLAYER.gfx.tint = GetColorRole(COLOR_PLAYER_BALL);
+                    PLAYER.gfx.tint = GetColor(COLOR_PLAYER_BALL);
                 }
 
                 // for (isize i = 0; i < ArraySizeOf(ROPES); ++i) {
@@ -5214,7 +5214,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         rope->gfx.pos = Vec3Add(PLAYER.pos, Vec3Scale(dir, chunk * i));
                         rope->gfx.pos.z = 1;  // Draw over the other entities.
                         rope->gfx.dims = Vec2Lit(2, 2);
-                        rope->gfx.tint = GetColorRole(COLOR_PLAYER_ROPE);
+                        rope->gfx.tint = GetColor(COLOR_PLAYER_ROPE);
                         rope->gfx.orient = Mat4Identity();
                         rope->draw = true;
                     }
@@ -5229,13 +5229,13 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                 for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
                     hook->gfx.pos = hook->pos;
                     hook->gfx.orient = Mat4Identity();
-                    hook->gfx.tint = GetColorRole(COLOR_HOOK);
+                    hook->gfx.tint = GetColor(COLOR_HOOK);
                     hook->gfx.dims = Vec2Lit(5, 5);
                 }
 
                 Hook* candidate_hook = HookPoolGet(hooks, HOOK_CANDIDATE);
                 if (candidate_hook) {
-                    candidate_hook->gfx.tint = GetColorRole(COLOR_HOOK_HIGHLIGHT);
+                    candidate_hook->gfx.tint = GetColor(COLOR_HOOK_HIGHLIGHT);
                 }
 
                 break;
@@ -5299,7 +5299,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
             // Entities/Game World
             {
                 RenderPassLoadAction load_action = DefaultLoadAction();
-                load_action.clear_color = GetColorRole(COLOR_BACKGROUND);
+                load_action.clear_color = GetColor(COLOR_BACKGROUND);
                 load_action.clear_color_flag = true;
                 BeginShaderPass(GetDefaultShader(), load_action, CameraGetViewMat(gstate->camera), gstate->world_proj,
                                 GetDefaultRenderTarget());
@@ -5354,7 +5354,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         // Black side walls.
                         for (i32 i = 1; i >= -1; i -= 2) {
                             DrawQuad(Vec3Lit(i * (WALL_X_OFFSET + 0.5f * WALL_WIDTH), 0, -1), WALL_WIDTH, 500,
-                                     Mat4Identity(), GetColorRole(COLOR_WALL));
+                                     Mat4Identity(), GetColor(COLOR_WALL));
                         }
                         break;
                     }
@@ -5376,7 +5376,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                 }
 
-                Vec4 font_color = GetColorRole(COLOR_SCORE_TEXT);
+                Vec4 font_color = GetColor(COLOR_SCORE_TEXT);
 
                 {
                     {
