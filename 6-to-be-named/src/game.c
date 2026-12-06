@@ -4842,12 +4842,12 @@ typedef struct {
 // Section: Game
 
 #define COLOR_LIST                \
-    COLORX(DARK_BLUE, 0x0a0d22)   \
-    COLORX(MID_BLUE, 0x296baa)    \
-    COLORX(MID_GREEN, 0x03a66b)   \
-    COLORX(OFF_WHITE, 0xfcffff)   \
-    COLORX(DARK_YELLOW, 0xf3ac00) \
-    COLORX(DARK_RED, 0xc81922)
+    COLORX(PLAYER_BALL, 0x296baa) \
+    COLORX(WALL, 0x0a0d22)        \
+    COLORX(PLAYER_ROPE, 0x03a66b) \
+    COLORX(BACKGROUND, 0xfcffff)  \
+    COLORX(POP_NUMBER, 0xf3ac00)  \
+    COLORX(HOOK, 0xc81922)
 
 typedef enum {
     COLOR_NONE = 0,
@@ -5187,7 +5187,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     PLAYER.gfx.pos = PLAYER.pos;
                     PLAYER.gfx.dims = Vec2Lit(10, 10);
                     PLAYER.gfx.orient = Mat4Identity();
-                    PLAYER.gfx.tint = LBLUE;
+                    PLAYER.gfx.tint = GetColorRole(COLOR_PLAYER_BALL);
                 }
 
                 // for (isize i = 0; i < ArraySizeOf(ROPES); ++i) {
