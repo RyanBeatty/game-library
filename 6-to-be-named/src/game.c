@@ -4907,30 +4907,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
     if (gstate->init) {
         gstate->phase = GP_START_SCREEN;
-
-        HookId first_hook = Hook_NULLID;
-        {
-            Hook* hook = HookPoolNew(hooks);
-            hook->pos = Vec3Zero();
-            first_hook = hook->id;
-        }
-
-        Ball ball_zero = {0};
-        PLAYER = ball_zero;
-        PLAYER.pos.y = 20;
-        PLAYER.pos.x += 10;
-        PLAYER.hook_id = first_hook;
-
-        i32 nhooks_to_generate = 20;
-        f32 cur_y = 0;
-        for (i32 i = 1; i < nhooks_to_generate; ++i) {
-            cur_y += HOOK_Y_STEP;
-            SpawnHookAt(hooks, cur_y);
-        }
-
-        PLAYER_Y_MOVEMENT = 0.0f;
-
-        gstate->numbers = NewPopNumberPool(&gstate->perm, 4);
     }
 
     if (gstate->update) {
@@ -4943,6 +4919,30 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                     case GP_NEW_GAME: {
                         SCORE = 0;
+                        HookId first_hook = Hook_NULLID;
+                        {
+                            Hook* hook = HookPoolNew(hooks);
+                            hook->pos = Vec3Zero();
+                            first_hook = hook->id;
+                        }
+
+                        Ball ball_zero = {0};
+                        PLAYER = ball_zero;
+                        PLAYER.pos.y = 20;
+                        PLAYER.pos.x += 10;
+                        PLAYER.hook_id = first_hook;
+
+                        i32 nhooks_to_generate = 20;
+                        f32 cur_y = 0;
+                        for (i32 i = 1; i < nhooks_to_generate; ++i) {
+                            cur_y += HOOK_Y_STEP;
+                            SpawnHookAt(hooks, cur_y);
+                        }
+
+                        PLAYER_Y_MOVEMENT = 0.0f;
+
+                        gstate->numbers = NewPopNumberPool(&gstate->perm, 4);
+
                         gstate->camera.eye.y = PLAYER.pos.y + CAMERA_Y_OFFSET;
 
                         break;
