@@ -5021,8 +5021,8 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 if (controller->action_down.pressed) {
                                     PLAYER.hook_id = hook_candidate->id;
                                     hooked_first = true;
-                                    // TODO: This needs to be tweaked more.
-                                    i32 score_inc = ((i32)PLAYER_Y_MOVEMENT) % 100;
+                                    PlatformLog(LLOG_INFO, "PLAYER Y MOVEMENT: %0.2f", PLAYER_Y_MOVEMENT);
+                                    i32 score_inc = (((i32)PLAYER_Y_MOVEMENT) / 100) * 5;
                                     SCORE += score_inc;
 
                                     PopNumber* number = PopNumberPoolNew(&gstate->numbers);
