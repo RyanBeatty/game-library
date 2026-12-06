@@ -4841,27 +4841,29 @@ typedef struct {
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Section: Game
 
-#define PALETTE_LIST                \
-    PALETTEX(DARK_BLUE, 0x0a0d22)   \
-    PALETTEX(MID_BLUE, 0x296baa)    \
-    PALETTEX(MID_GREEN, 0x03a66b)   \
-    PALETTEX(OFF_WHITE, 0xfcffff)   \
-    PALETTEX(DARK_YELLOW, 0xf3ac00) \
-    PALETTEX(DARK_RED, 0xc81922)
+#define COLOR_LIST                \
+    COLORX(DARK_BLUE, 0x0a0d22)   \
+    COLORX(MID_BLUE, 0x296baa)    \
+    COLORX(MID_GREEN, 0x03a66b)   \
+    COLORX(OFF_WHITE, 0xfcffff)   \
+    COLORX(DARK_YELLOW, 0xf3ac00) \
+    COLORX(DARK_RED, 0xc81922)
 
 typedef enum {
     COLOR_NONE = 0,
-#define PALETTEX(name, hex) CONCAT(COLOR_, name),
-    PALETTE_LIST
-#undef PALETTEX
+#define COLORX(name, hex) CONCAT(COLOR_, name),
+    COLOR_LIST
+#undef COLORX
         COLOR_COUNT,
-} PaletteColor;
+} ColorRole;
 
-static const RGBA PALETTE_COLORS[COLOR_COUNT] = {[COLOR_NONE] = LBLACK,
-#define PALETTEX(name, hex) [CONCAT(COLOR_, name)] = RGBFromHex(hex),
-                                                 PALETTE_LIST
-#undef PALETTEX
+static const RGBA COLOR_ROLES[COLOR_COUNT] = {[COLOR_NONE] = LBLACK,
+#define COLORX(name, hex) [CONCAT(COLOR_, name)] = RGBFromHex(hex),
+                                              COLOR_LIST
+#undef COLORX
 };
+
+#define GetColorRole(role) (COLOR_ROLES[(role)])
 
 DEFINE_GEN_ID(Hook);
 typedef struct {
