@@ -4844,10 +4844,12 @@ typedef struct {
 #define COLOR_LIST                \
     COLORX(PLAYER_BALL, 0x296baa) \
     COLORX(WALL, 0x0a0d22)        \
+    COLORX(POP_NUMBER, 0x03a66b)  \
     COLORX(PLAYER_ROPE, 0x03a66b) \
     COLORX(BACKGROUND, 0xfcffff)  \
-    COLORX(POP_NUMBER, 0xf3ac00)  \
-    COLORX(HOOK, 0xc81922)
+    COLORX(SCORE_TEXT, 0xfcffff)  \
+    COLORX(HOOK, 0xc81922)        \
+    COLORX(HOOK_HIGHLIGHT, 0xf3ac00)
 
 typedef enum {
     COLOR_NONE = 0,
@@ -5060,7 +5062,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     number->pos.z = PLAYER.pos.z + 1;
                                     number->v = Vec3Lit(3.0f, 6.0f, 0);
                                     number->fontsize = 6;
-                                    number->tint = LYELLOW;
+                                    number->tint = GetColorRole(COLOR_POP_NUMBER);
                                     number->lifetime = 1.0f;
                                     number->value = score_inc;
 
@@ -5212,7 +5214,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         rope->gfx.pos = Vec3Add(PLAYER.pos, Vec3Scale(dir, chunk * i));
                         rope->gfx.pos.z = 1;  // Draw over the other entities.
                         rope->gfx.dims = Vec2Lit(2, 2);
-                        rope->gfx.tint = LGREEN;
+                        rope->gfx.tint = GetColorRole(COLOR_PLAYER_ROPE);
                         rope->gfx.orient = Mat4Identity();
                         rope->draw = true;
                     }
@@ -5227,13 +5229,13 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                 for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
                     hook->gfx.pos = hook->pos;
                     hook->gfx.orient = Mat4Identity();
-                    hook->gfx.tint = LRED;
+                    hook->gfx.tint = GetColorRole(COLOR_HOOK);
                     hook->gfx.dims = Vec2Lit(5, 5);
                 }
 
                 Hook* candidate_hook = HookPoolGet(hooks, HOOK_CANDIDATE);
                 if (candidate_hook) {
-                    candidate_hook->gfx.tint = LYELLOW;
+                    candidate_hook->gfx.tint = GetColorRole(COLOR_HOOK_HIGHLIGHT);
                 }
 
                 break;
@@ -5297,7 +5299,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
             // Entities/Game World
             {
                 RenderPassLoadAction load_action = DefaultLoadAction();
-                load_action.clear_color = RGBLit(137, 119, 201);
+                load_action.clear_color = GetColorRole(COLOR_BACKGROUND);
                 load_action.clear_color_flag = true;
                 BeginShaderPass(GetDefaultShader(), load_action, CameraGetViewMat(gstate->camera), gstate->world_proj,
                                 GetDefaultRenderTarget());
@@ -5352,7 +5354,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         // Black side walls.
                         for (i32 i = 1; i >= -1; i -= 2) {
                             DrawQuad(Vec3Lit(i * (WALL_X_OFFSET + 0.5f * WALL_WIDTH), 0, -1), WALL_WIDTH, 500,
-                                     Mat4Identity(), LBLACK);
+                                     Mat4Identity(), GetColorRole(COLOR_WALL));
                         }
                         break;
                     }
@@ -5374,7 +5376,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                 }
 
-                Vec4 font_color = LWHITE;
+                Vec4 font_color = GetColorRole(COLOR_SCORE_TEXT);
 
                 {
                     {
