@@ -33,6 +33,8 @@ typedef Vec4 RGBA;
 
 #define RGBALit(r, g, b, a) (Vec4Lit((r) / 255.0f, (g) / 255.0f, (b) / 255.0f, (a)))
 #define RGBLit(r, g, b) (RGBALit((r), (g), (b), 1.0f))
+// Generally this takes as input an sRGB hex value (what most color pickers use).
+#define RGBFromHex(hex) (RGBLit(((hex) & 0xFF0000) >> 16, ((hex) & 0x00FF00) >> 8, ((hex) & 0x0000FF) >> 0))
 
 static const Vec4 LCLEAR = Vec4Lit(1.0f, 1.0f, 1.0f, 1.0f);
 static const Vec4 LHIDDEN = Vec4Lit(1.0f, 1.0f, 1.0f, 0.0f);
@@ -4839,6 +4841,28 @@ typedef struct {
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Section: Game
 
+#define PALETTE_LIST                \
+    PALETTEX(DARK_BLUE, 0x0a0d22)   \
+    PALETTEX(MID_BLUE, 0x296baa)    \
+    PALETTEX(MID_GREEN, 0x03a66b)   \
+    PALETTEX(OFF_WHITE, 0xfcffff)   \
+    PALETTEX(DARK_YELLOW, 0xf3ac00) \
+    PALETTEX(DARK_RED, 0xc81922)
+
+typedef enum {
+    COLOR_NONE = 0,
+#define PALETTEX(name, hex) CONCAT(COLOR_, name),
+    PALETTE_LIST
+#undef PALETTEX
+        COLOR_COUNT,
+} PaletteColor;
+
+static const RGBA PALETTE_COLORS[COLOR_COUNT] = {[COLOR_NONE] = LBLACK,
+#define PALETTEX(name, hex) [CONCAT(COLOR_, name)] = RGBFromHex(hex),
+                                                 PALETTE_LIST
+#undef PALETTEX
+};
+
 DEFINE_GEN_ID(Hook);
 typedef struct {
     Vec3 pos;
@@ -5139,7 +5163,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                             gstate->camera.target.y = gstate->camera.eye.y;
 
                             f32 half_height = gstate->render_dims.y * 0.5f;
-                            f32 killzone_buffer = 20.0f;
+                            f32 killzone_buffer = 50.0f;
                             if (PLAYER.pos.y <= camera->eye.y - (half_height + killzone_buffer)) {
                                 gstate->phase_to_be = GP_GAME_OVER;
                             }
