@@ -4842,14 +4842,14 @@ typedef struct {
 // Section: Game
 
 #define COLOR_LIST                \
-    COLORX(PLAYER_BALL, 0x296baa) \
-    COLORX(WALL, 0x0a0d22)        \
-    COLORX(POP_NUMBER, 0x03a66b)  \
-    COLORX(PLAYER_ROPE, 0x03a66b) \
-    COLORX(BACKGROUND, 0xfcffff)  \
-    COLORX(SCORE_TEXT, 0xfcffff)  \
-    COLORX(HOOK, 0xc81922)        \
-    COLORX(HOOK_HIGHLIGHT, 0xf3ac00)
+    COLORX(PLAYER_BALL, 0x29ADFF) \
+    COLORX(WALL, 0x000000)        \
+    COLORX(POP_NUMBER, 0x29ADFF)  \
+    COLORX(PLAYER_ROPE, 0xFF77A8) \
+    COLORX(BACKGROUND, 0x1D2B53)  \
+    COLORX(SCORE_TEXT, 0x29ADFF)  \
+    COLORX(HOOK, 0xFF004D)        \
+    COLORX(HOOK_HIGHLIGHT, 0x00E436)
 
 typedef enum {
     COLOR_NONE = 0,
