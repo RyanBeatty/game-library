@@ -4847,7 +4847,7 @@ typedef struct {
     COLORX(POP_NUMBER, 0x00E436)  \
     COLORX(PLAYER_ROPE, 0x00E436) \
     COLORX(BACKGROUND, 0x1D2B53)  \
-    COLORX(SCORE_TEXT, 0xFF77A8)  \
+    COLORX(UI_TEXT, 0x00E436)     \
     COLORX(HOOK, 0xFF004D)        \
     COLORX(HOOK_HIGHLIGHT, 0x00E436)
 
@@ -5363,12 +5363,12 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     case GP_START_SCREEN: {
                         TextBox textbox =
                             LFontMeasureStr8Quad(GetLFontClosest(12.0f), Str8Lit("Press [SPACE] To Start"));
-                        DrawTextBox(&textbox, Vec2Lit(0, 0), LBLACK, TEXT_ALIGN_CENTER);
+                        DrawTextBox(&textbox, Vec2Lit(0, 0), GetColor(COLOR_UI_TEXT), TEXT_ALIGN_CENTER);
                         break;
                     }
                     case GP_GAME_OVER: {
                         TextBox textbox = LFontMeasureStr8Quad(GetLFontClosest(12.0f), Str8Lit("GAME OVER"));
-                        DrawTextBox(&textbox, Vec2Lit(0, 0), LBLACK, TEXT_ALIGN_CENTER);
+                        DrawTextBox(&textbox, Vec2Lit(0, 0), GetColor(COLOR_UI_TEXT), TEXT_ALIGN_CENTER);
                         break;
                     }
                     default: {
@@ -5376,7 +5376,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                 }
 
-                Vec4 font_color = GetColor(COLOR_SCORE_TEXT);
+                Vec4 font_color = GetColor(COLOR_UI_TEXT);
 
                 {
                     {
