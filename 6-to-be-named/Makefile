@@ -43,8 +43,23 @@ CPPFLAGS := $(INC_FLAGS) $(EXT_INC_FLAGS) -MMD -MP -g3 -Wall -Wshadow
 PLATFORM_FLAG := WIN32
 BTFLAGS := -DUNITY_BUILD=1 
 
+# Aseprite atlas -> PNG + generated SPRITE_LIST (see tools/aseprite_export.lua).
+# Override on the command line if Aseprite lives elsewhere: make ASEPRITE=/path/to/aseprite
+ifeq ($(IS_WINDOWS), Windows_NT)
+	ASEPRITE ?= "C:/Program Files (x86)/Steam/steamapps/common/Aseprite/Aseprite.exe"
+else
+	ASEPRITE ?= aseprite
+endif
+SPRITE_SCRIPT := tools/aseprite_export.lua
+SPRITE_ASE := assets/textures/all.aseprite
+SPRITE_PNG := assets/textures/all.png
+SPRITE_GEN := $(SRC_DIRS)/generated/sprites.gen.c
+# touch keeps the PNG newer than the .c so make doesn't consider it stale on the next run.
+EXPORT_SPRITES = $(ASEPRITE) -b $(SPRITE_ASE) --script-param png=$(SPRITE_PNG) --script-param c=$(SPRITE_GEN) \
+	--script $(SPRITE_SCRIPT) && touch $(SPRITE_PNG)
+
 # The final build step.
-$(BUILD_DIR)/$(TARGET_EXEC): $(OBJS)
+$(BUILD_DIR)/$(TARGET_EXEC): $(OBJS) $(SPRITE_PNG)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS)
 
 # Build step for C source
@@ -62,6 +77,21 @@ raylib: $(BUILD_DIR)/$(TARGET_EXEC)
 .PHONY: clean
 clean:
 	rm -rf $(BUILD_DIR)
+
+# Exports the PNG and writes the SPRITE_LIST file in one Aseprite run. The objects depend on the generated file
+# explicitly so it exists before the first compile (after that the -MMD .d files track it too).
+$(SPRITE_GEN): $(SPRITE_ASE) $(SPRITE_SCRIPT)
+	mkdir -p $(dir $@)
+	$(EXPORT_SPRITES)
+
+# The PNG is written by the rule above; if it goes missing on its own, force a re-export.
+$(SPRITE_PNG): $(SPRITE_GEN)
+	@test -f $@ || { $(EXPORT_SPRITES); }
+
+$(OBJS): $(SPRITE_GEN)
+
+.PHONY: sprites
+sprites: $(SPRITE_GEN) $(SPRITE_PNG)
 
 SOUNDS_DIR := assets/sounds
 

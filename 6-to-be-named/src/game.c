@@ -424,15 +424,21 @@ static Sprite SpriteFromAseprite(LTexture tx, AsepriteSprite rect) {
     return sprite;
 }
 
-#define SPRITE_LIST                                                                                \
-    SPRITEX(BLOCK, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(64, 1)), Vec2Lit(36, 36)))             \
-    SPRITEX(BLOCK_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(105, 7)), Vec2Lit(36, 36)))         \
-    SPRITEX(BLOCK_FG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(154, 8)), Vec2Lit(32, 32)))         \
-    SPRITEX(BOARD_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(5, 45)), Vec2Lit(282, 248)))        \
-    SPRITEX(BUTTON_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(10, 314)), Vec2Lit(100, 59)))      \
-    SPRITEX(SCORE_PANEL_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(294, 8)), Vec2Lit(109, 351))) \
-    SPRITEX(SCORE_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(20, 400)), Vec2Lit(105, 71)))       \
-    SPRITEX(SCORE_WORD_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(144, 419)), Vec2Lit(99, 32)))
+/*
+// #define SPRITE_LIST                                                                                \
+//     SPRITEX(BLOCK, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(64, 1)), Vec2Lit(36, 36)))             \
+//     SPRITEX(BLOCK_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(105, 7)), Vec2Lit(36, 36)))         \
+//     SPRITEX(BLOCK_FG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(154, 8)), Vec2Lit(32, 32)))         \
+//     SPRITEX(BOARD_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(5, 45)), Vec2Lit(282, 248)))        \
+//     SPRITEX(BUTTON_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(10, 314)), Vec2Lit(100, 59)))      \
+//     SPRITEX(SCORE_PANEL_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(294, 8)), Vec2Lit(109, 351))) \
+//     SPRITEX(SCORE_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(20, 400)), Vec2Lit(105, 71)))       \
+//     SPRITEX(SCORE_WORD_BG, AsepriteCenteredLit(AsepritePxTL(Vec2Lit(144, 419)), Vec2Lit(99, 32)))
+*/
+
+// SPRITE_LIST is generated from assets/textures/all.aseprite (one SPRITEX per layer) by tools/aseprite_export.lua.
+// `make` regenerates it, together with all.png, whenever the .aseprite file changes.
+#include "generated/sprites.gen.c"
 
 // SPRITEX(BLOCK2, AsepriteLit(AsepritePxTL(Vec2Lit(64, 1)), Vec2Lit(36, 36), Vec2Lit(36, 36)))
 
@@ -4457,22 +4463,6 @@ typedef struct {
 
 ////////////////////////////////////////////////////
 
-typedef enum {
-    SUIT_NONE = 0,
-    SUIT_A,
-    SUIT_B,
-    SUIT_C,
-    SUIT_D,
-    SUIT_COUNT,
-} Suit;
-
-static Vec2 GetTileStep() {
-    Sprite* sprite = GetSprite(SPRITE_BLOCK_BG);
-    return Vec2Lit(sprite->dims.x - 2.0f, sprite->dims.y - 2.0f);
-}
-
-////////////////////////////////////////////////////
-
 #define GRID_NUM_ROWS 7
 #define GRID_NUM_COLS 8  // 10
 
@@ -4550,34 +4540,34 @@ LCORE Tile* GridGetTile(Grid* grid, isize r, isize c) {
 // grid_pos is the grid center and where we should draw visually the board.
 // origin offset is the offset from center to start of tile space 0, 0, 0. and where gameplay logic should operate on.
 LCORE void GridInit(Grid* grid, Vec3 grid_pos, Vec3 grid_origin_offset) {
-    static Grid ZERO = {0};
+    // static Grid ZERO = {0};
 
-    *grid = ZERO;
+    // *grid = ZERO;
 
-    i32 ncols = GRID_NUM_COLS;
-    i32 nrows = GRID_NUM_ROWS;
-    for (i32 r = 0; r < nrows; ++r) {
-        for (i32 c = 0; c < ncols; ++c) {
-            Tile* tile = &grid->tiles[r][c];
-            tile->pos = Vec3Lit(c, r, 0);
-            tile->id = (TileId){.r = r, .c = c, .height = 0};
-        }
-    }
+    // i32 ncols = GRID_NUM_COLS;
+    // i32 nrows = GRID_NUM_ROWS;
+    // for (i32 r = 0; r < nrows; ++r) {
+    //     for (i32 c = 0; c < ncols; ++c) {
+    //         Tile* tile = &grid->tiles[r][c];
+    //         tile->pos = Vec3Lit(c, r, 0);
+    //         tile->id = (TileId){.r = r, .c = c, .height = 0};
+    //     }
+    // }
 
-    Vec2 grid_tile_dims = GetTileStep();
-    Sprite* grid_sprite = GetSprite(SPRITE_BOARD_BG);
+    // Vec2 grid_tile_dims = GetTileStep();
+    // Sprite* grid_sprite = GetSprite(SPRITE_BOARD_BG);
 
-    grid->nrows = nrows;
-    grid->ncols = ncols;
-    grid->pos = grid_pos;
-    grid->grid_origin_offset = grid_origin_offset;
-    grid->scale = Vec3Lit(grid_tile_dims.x, grid_tile_dims.y, grid_tile_dims.x);  // Important to make uniform scale.
-    grid->rot = Mat4Identity();
+    // grid->nrows = nrows;
+    // grid->ncols = ncols;
+    // grid->pos = grid_pos;
+    // grid->grid_origin_offset = grid_origin_offset;
+    // grid->scale = Vec3Lit(grid_tile_dims.x, grid_tile_dims.y, grid_tile_dims.x);  // Important to make uniform scale.
+    // grid->rot = Mat4Identity();
 
-    grid->pos_start = Vec3Lit(grid_pos.x, grid_pos.y + grid_sprite->dims.y, grid_pos.z);
-    grid->pos_end = grid->pos;
-    grid->pos_live = grid->pos_start;
-    grid->pos_duration = 0.8f;
+    // grid->pos_start = Vec3Lit(grid_pos.x, grid_pos.y + grid_sprite->dims.y, grid_pos.z);
+    // grid->pos_end = grid->pos;
+    // grid->pos_live = grid->pos_start;
+    // grid->pos_duration = 0.8f;
 }
 
 static Mat4 GridGetGridToWorld(Grid* grid) {
