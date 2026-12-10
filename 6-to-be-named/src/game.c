@@ -4824,6 +4824,8 @@ typedef enum {
 typedef struct {
     Vec3 pos;
     Vec4 tint;
+    // TODO: We might want to transition this to a scale? like for sprites we will draw at sprite native size * these
+    // dims for squash and stretch. for non sprite quads though I guess we could just draw at these dims?
     Vec2 dims;
     Mat4 orient;
 } Gfx;
