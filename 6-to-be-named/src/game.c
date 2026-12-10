@@ -5297,15 +5297,14 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                 switch (gstate->phase) {
                     case GP_PLAYING: {
-                        // DrawQuad(PLAYER.gfx.pos, PLAYER.gfx.dims.x, PLAYER.gfx.dims.y, PLAYER.gfx.orient,
-                        //          PLAYER.gfx.tint);
                         DrawSpriteEx(*GetSprite(SPRITE_PLAYER_BALL), PLAYER.gfx.pos, Mat4Identity(), 1.0f,
                                      PLAYER.gfx.tint);
-                        // DrawLCircle(PLAYER.gfx.pos, PLAYER.gfx.dims.x * 0.5f, PLAYER.gfx.tint);
 
                         for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
-                            DrawQuad(hook->gfx.pos, hook->gfx.dims.x, hook->gfx.dims.y, hook->gfx.orient,
-                                     hook->gfx.tint);
+                            // DrawQuad(hook->gfx.pos, hook->gfx.dims.x, hook->gfx.dims.y, hook->gfx.orient,
+                            //          hook->gfx.tint);
+                            DrawSpriteEx(*GetSprite(SPRITE_HOOK), hook->gfx.pos, hook->gfx.orient, 1.0f,
+                                         hook->gfx.tint);
                         }
 
                         for (isize i = 0; i < ArraySizeOf(ROPES); ++i) {
