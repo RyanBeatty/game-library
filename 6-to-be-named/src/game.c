@@ -5599,27 +5599,19 @@ void GameTick(f64 dt, GameInput* input) {
             gstate->init = false;
             gstate->accumulated_time -= gstate->fixed_dt;
 
-            // HACK: Zero out input after first tick so that we only consume the input for a single simulation frame.
-            // This will likely totally break things like controller movement (e.g. we will detect moving one sim frame
-            // and then standing still the next). So I should consider a better alternative at some point.
-            // TODO: Lets try the following approach. Add back in half_transition count + ended down to button state.
-            // Then before (or maybe after?) each sim tick, we consume only button input. E.g. if a button was detected
-            // as being pressed it would then become unpressed (but down dependning on half transition count). Need to
-            // potentially think about ordering here as if we do it this way where we consume input, does this mean the
-            // sim sees the input "backwards" in time?
-            // UPDATE: I've fixed the cursor handling, but we should still make this more robust by consuming
-            // crontroller button presses probably.
+            // Zero out the gameinput for subsequent simulation frames. We only want on button first down or first up
+            // events to fire on a single frame which means that only one sim frame can see that button state. We keep
+            // the button ended down flags so that "on button held" type logic still works.
             for (isize i = 0; i < ArraySizeOf(input->controllers); ++i) {
                 for (isize j = 0; j < ArraySizeOf(input->controllers[i].buttons); ++j) {
-                    GameButtonState button = {0};
-                    input->controllers[i].buttons[j] = button;
+                    input->controllers[i].buttons[j].pressed = false;
                 }
 
                 for (isize j = 0; j < ArraySizeOf(input->controllers[i].moves); ++j) {
-                    GameButtonState move = {0};
-                    input->controllers[i].moves[j] = move;
+                    input->controllers[i].moves[j].pressed = false;
                 }
             }
+
             DeactivateEntities();
         }
 
