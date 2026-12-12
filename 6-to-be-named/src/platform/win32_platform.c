@@ -795,45 +795,45 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 }
             }
 
-            // Poll Controller input.
-            // https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput
-            // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_state
-            // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad
-            {
-                for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
-                    LARGE_INTEGER connectivity_check_tick = {0};
-                    QueryPerformanceCounter(&connectivity_check_tick);
+            // // Poll Controller input.
+            // // https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput
+            // // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_state
+            // // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad
+            // {
+            //     for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
+            //         LARGE_INTEGER connectivity_check_tick = {0};
+            //         QueryPerformanceCounter(&connectivity_check_tick);
 
-                    if (cur_input->controller_connected[i]) {
-                        cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
-                        XINPUT_STATE* controller_state = &cur_input->controller_state[i];
-                        DWORD result = XInputGetState(i, controller_state);
-                        if (result == ERROR_SUCCESS) {
-                        } else {
-                            PlatformLog(LLOG_DEBUG, "Controller %d Has disconnected Connected", i);
-                            cur_input->controller_connected[i] = false;
-                        }
+            //         if (cur_input->controller_connected[i]) {
+            //             cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
+            //             XINPUT_STATE* controller_state = &cur_input->controller_state[i];
+            //             DWORD result = XInputGetState(i, controller_state);
+            //             if (result == ERROR_SUCCESS) {
+            //             } else {
+            //                 PlatformLog(LLOG_DEBUG, "Controller %d Has disconnected Connected", i);
+            //                 cur_input->controller_connected[i] = false;
+            //             }
 
-                    } else {
-                        f32 dt_since_last_check = (connectivity_check_tick.QuadPart -
-                                                   cur_input->prev_controller_connectivity_check_tick[i].QuadPart) *
-                                                  sec_per_ticks;
-                        if (dt_since_last_check >= 2.0f) {
-                            cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
+            //         } else {
+            //             f32 dt_since_last_check = (connectivity_check_tick.QuadPart -
+            //                                        cur_input->prev_controller_connectivity_check_tick[i].QuadPart) *
+            //                                       sec_per_ticks;
+            //             if (dt_since_last_check >= 2.0f) {
+            //                 cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
 
-                            XINPUT_STATE* controller_state = &cur_input->controller_state[i];
-                            DWORD result = XInputGetState(i, controller_state);
-                            if (result == ERROR_SUCCESS) {
-                                PlatformLog(LLOG_DEBUG, "Controller %d Connected", i);
-                                cur_input->controller_connected[i] = true;
-                            } else {
-                                // TODO: Maybe only log this every nth time or something?
-                                // PlatformLog(LLOG_DEBUG, "Controller %d NOT Connected", i);
-                            }
-                        }
-                    }
-                }
-            }
+            //                 XINPUT_STATE* controller_state = &cur_input->controller_state[i];
+            //                 DWORD result = XInputGetState(i, controller_state);
+            //                 if (result == ERROR_SUCCESS) {
+            //                     PlatformLog(LLOG_DEBUG, "Controller %d Connected", i);
+            //                     cur_input->controller_connected[i] = true;
+            //                 } else {
+            //                     // TODO: Maybe only log this every nth time or something?
+            //                     // PlatformLog(LLOG_DEBUG, "Controller %d NOT Connected", i);
+            //                 }
+            //             }
+            //         }
+            //     }
+            // }
 
             // PlatformLog(LLOG_INFO, "mouse key down: %d | half_transitions: %d",
             //             cur_input->input.controllers[0].buttons[LKEY_LBUTTON].ended_down,
