@@ -200,6 +200,91 @@ typedef enum {
     LKEY_COUNT,
 } LKey;
 
+typedef struct {
+    i32 half_transitions;  // number of half transitions made this frame (up -> down is 1)
+    bool ended_down;       // ended down this frame.
+} PlatformButtonState;
+
+typedef struct {
+    PlatformButtonState buttons[LKEY_COUNT];
+} PlatformControllerState;
+
+// 0 is keyboard + mouse, rest are controllers
+#define MAX_CONTROLLERS 5
+
+typedef struct {
+    PlatformControllerState controllers[MAX_CONTROLLERS];
+} PlatformInput;
+
+typedef struct {
+    bool down;
+    // True if button ended up this frame and was down the last frame.
+    // TODO: I'm not sure I can rely on this or if this is a good idea. Basically since we have decoupled the game
+    // simulation updates from the renderer this will be true for multiple simulation ticks (but only for one GameTick).
+    // Luckily I don't seem to use this too much really.
+    bool pressed;
+} GameButtonState;
+
+typedef enum {
+    GB_ACTION_UP = 0,
+    GB_ACTION_DOWN,
+    GB_ACTION_LEFT,
+    GB_ACTION_RIGHT,
+    GB_LEFT_SHOULDER,
+    GB_RIGHT_SHOULDER,
+    GB_COUNT,
+} GameButtonType;
+
+typedef struct {
+    bool connected;
+    // The idea behind this is to virtualize a game controller. Instead of the game checking was the physical button A
+    // pressed or was the physical Key WASD pressed, check was the "bottom button on the controller" pressed. The
+    // platform layer then just fills out this struct and passes it to the game. This does mean that we only support a
+    // limited number of actions in the game, but we can just keep filling this out (e.g. imagine the question " was the
+    // Debug Menu Start button pressed").
+
+    // This should be normalized between [-1, 1]
+    Vec2 left_stick;
+
+    // Where the virtualized cursor is in screen space. Mostly used for determing if we clicked a UI element.
+    // The coordinates are guaranteed to be integer coordinates, no floating portion.
+    Vec2 cursor_pos;
+    // Where the virtualized cursor is (this could be the mouse or a cursor controlled by the controller)
+    // Ideally this is in game space.
+    Vec2 cursor_pos_world;
+
+    union {
+        GameButtonState buttons[GB_COUNT];
+        struct {
+            GameButtonState action_up;
+            GameButtonState action_down;
+            GameButtonState action_left;
+            GameButtonState action_right;
+            GameButtonState left_shoulder;
+            GameButtonState right_shoulder;
+        };
+    };
+
+    // Dpad essentially on our virtual keyboard.
+    union {
+        GameButtonState moves[4];
+        struct {
+            GameButtonState move_up;
+            GameButtonState move_down;
+            GameButtonState move_left;
+            GameButtonState move_right;
+        };
+    };
+} GameControllerState;
+
+typedef struct {
+    GameControllerState controllers[MAX_CONTROLLERS];
+} GameInput;
+
+#define GetController(input, idx) (&(input)->controllers[(idx)])
+
+static void GameMapInput(PlatformInput* platform_input, GameInput* game_input);
+
 // TODO: Do we really need this? maybe can remove.
 u32 PlatformScreenWidth();
 u32 PlatformScreenHeight();

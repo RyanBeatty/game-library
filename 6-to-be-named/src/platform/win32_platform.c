@@ -12,7 +12,7 @@
 #include "platform.h"
 #endif
 
-#define MAX_CONTROLLERS 1
+#define WIN32_MAX_CONTROLLERS 1
 typedef struct {
     // The polling window is the time between the calls to ProcessInput().
 
@@ -24,10 +24,10 @@ typedef struct {
     // Origin (0, 0) is top left corner.
     Vec2 mouse_pos_screen;
 
-    bool controller_connected[MAX_CONTROLLERS];
+    bool controller_connected[WIN32_MAX_CONTROLLERS];
     // Last tick we checked controller was connected.
-    LARGE_INTEGER prev_controller_connectivity_check_tick[MAX_CONTROLLERS];
-    XINPUT_STATE controller_state[MAX_CONTROLLERS];
+    LARGE_INTEGER prev_controller_connectivity_check_tick[WIN32_MAX_CONTROLLERS];
+    XINPUT_STATE controller_state[WIN32_MAX_CONTROLLERS];
 } Win32Input;
 
 typedef struct {
@@ -49,6 +49,7 @@ typedef struct {
 static Win32State W32State = {0};
 #define GetWin32State() (&W32State)
 
+// TODO: Apparently this is not very robust.
 static LKey Win32MapTranslateKey(WPARAM wParam, LPARAM lParam) {
     LKey key = (LKey)wParam;
     return key;
