@@ -5228,6 +5228,20 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                 Hook* candidate_hook = HookPoolGet(hooks, HOOK_CANDIDATE);
                 if (candidate_hook) {
+                    // Shape player_shape_local = {0};
+                    // ShapeSetCircle(&player_shape_local, CircleLit(Vec2Len(Vec2Lit(5, 5))));
+
+                    // Shape hook_shape_local = {0};
+                    // ShapeSetCircle(&hook_shape_local, CircleLit(25));
+
+                    // // Give some buffer to when we highlight the hook candidate. We want to avoid the case where you
+                    // // need a frame perfect reaction to clicking to latch onto the hook.
+                    // Shape player_shape = ShapeTransform(&player_shape_local, Vec3LitAll(1), PLAYER.pos);
+                    // Shape hook_shape = ShapeTransform(&hook_shape_local, Vec3LitAll(1), candidate_hook->pos);
+                    // Collision collision = {0};
+                    // if (TestShapeVsShape(&player_shape, &hook_shape, &collision)) {
+                    // }
+
                     candidate_hook->gfx.tint = GetColor(COLOR_HOOK_HIGHLIGHT);
                 }
 
