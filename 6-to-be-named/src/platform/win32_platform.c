@@ -858,33 +858,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 GameControllerState* controller = &input.controllers[0];
 
                 Win32Input* keyboard = w32state->cur_input;
-                Win32Input* keyboard_prev = w32state->prev_input;
                 controller->connected = true;
 
                 // // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
                 // controller->action_up.down = keyboard->down['C'];
-                // controller->action_up.pressed = !keyboard->down['C'] && keyboard_prev->down['C'];
-                // controller->action_down.down = keyboard->down['W'];
-                // controller->action_down.pressed = !keyboard->down['W'] && keyboard_prev->down['W'];
-                // controller->action_left.down = keyboard->down[VK_SPACE];
-                // controller->action_left.pressed = !keyboard->down[VK_SPACE] && keyboard_prev->down[VK_SPACE];
-                // controller->action_right.down = keyboard->down['S'];
-                // controller->action_right.pressed = !keyboard->down['S'] && keyboard_prev->down['S'];
-
-                // controller->left_stick.x += keyboard->down[VK_RIGHT] ? 1.0f : 0.0f;
-                // controller->left_stick.x += keyboard->down[VK_LEFT] ? -1.0f : 0.0f;
-                // controller->left_stick.y += keyboard->down[VK_UP] ? 1.0f : 0.0f;
-                // controller->left_stick.y += keyboard->down[VK_DOWN] ? -1.0f : 0.0f;
-
-                // // dpad
-                // controller->move_up.down = keyboard->down['W'];
-                // controller->move_up.pressed = !keyboard->down['W'] && keyboard_prev->down['W'];
-                // controller->move_down.down = keyboard->down['S'];
-                // controller->move_down.pressed = !keyboard->down['S'] && keyboard_prev->down['S'];
-                // controller->move_left.down = keyboard->down['A'];
-                // controller->move_left.pressed = !keyboard->down['A'] && keyboard_prev->down['A'];
-                // controller->move_right.down = keyboard->down['D'];
-                // controller->move_right.pressed = !keyboard->down['D'] && keyboard_prev->down['D'];
 
                 {
                     // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
@@ -899,15 +876,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
                     Vec2 cursor_world = GameScreenToWorld2D(pos_screen);
                     controller->cursor_pos_world = cursor_world;
-
-                    // controller->action_down.down |= keyboard->down[VK_LBUTTON];
-                    // controller->action_down.pressed |= !keyboard->down[VK_LBUTTON] &&
-                    // keyboard_prev->down[VK_LBUTTON]; controller->action_down.down |= keyboard->down[VK_SPACE];
-                    // controller->action_down.pressed |= !keyboard->down[VK_SPACE] && keyboard_prev->down[VK_SPACE];
-
-                    // controller->right_shoulder.down |= keyboard->down[VK_RBUTTON];
-                    // controller->right_shoulder.pressed |=
-                    //     !keyboard->down[VK_RBUTTON] && keyboard_prev->down[VK_RBUTTON];
                 }
             }
 
@@ -954,8 +922,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             //     }
             // }
 
-            GameInput dummy = {0};
-            GameMapInput(&w32state->cur_input->input, &dummy);
+            GameMapInput(&w32state->cur_input->input, &input);
         }
 
         QueryPerformanceCounter(&ticks);
