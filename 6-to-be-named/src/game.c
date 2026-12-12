@@ -5543,26 +5543,6 @@ void GameTick(f64 dt, GameInput* input) {
 
     gstate->timer += dt;
 
-    {
-        static bool ENABLE_DEBUG_KEYMAP = true;
-
-        if (ENABLE_DEBUG_KEYMAP) {
-            bool debugkey = PlatformKeyDown(LKEY_LCONTROL) && PlatformKeyPressed(LKEY_1);
-            if (debugkey) {
-                gstate->debug = !gstate->debug;
-                gstate->update = !gstate->debug;
-                gstate->debug_ever = true;
-                PlatformLog(LLOG_INFO, "Debug %s", gstate->debug ? "On" : "Off");
-            }
-            if (gstate->debug) {
-                bool updatekey = PlatformKeyPressed(LKEY_U);
-                if (updatekey) {
-                    gstate->update = !gstate->update;
-                }
-            }
-        }
-    }
-
     // Important this happens before the scene tick as we set init=false here and need to make sure the first
     // tick of the scene is with init=false.
     if (gstate->nextsceneid != gstate->sceneid) {

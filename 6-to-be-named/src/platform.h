@@ -196,14 +196,9 @@ typedef enum {
     LKEY_ZOOM = 0xFB,
     LKEY_NONAME = 0xFC,
     LKEY_PA1 = 0xFD,
-    LKEY_OEM_CLEAR = 0xFE
+    LKEY_OEM_CLEAR = 0xFE,
+    LKEY_COUNT,
 } LKey;
-
-LCORE bool PlatformKeyPressed(LKey key);
-LCORE bool PlatformKeyReleased(LKey key);
-LCORE bool PlatformKeyDown(LKey key);
-// Returns the coordinate of the mouse click in screen space. Origin (0, 0) assumed to be bottom left corner.
-LCORE Vec2 PlatformMousePositionScreen();
 
 // TODO: Do we really need this? maybe can remove.
 u32 PlatformScreenWidth();

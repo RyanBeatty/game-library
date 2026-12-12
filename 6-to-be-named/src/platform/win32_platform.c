@@ -53,17 +53,6 @@ static Win32State W32State = {0};
 ////////////////////////////////////////////////////////////////////////////////////
 // Input
 
-// TODO: These methods don't handle the case where you are mashing and managed to do a full transition within a frame.
-LCORE bool PlatformKeyPressed(LKey key) {
-    return GetWin32State()->cur_input->down[key] && !GetWin32State()->prev_input->down[key];
-}
-LCORE bool PlatformKeyReleased(LKey key) {
-    return !GetWin32State()->cur_input->down[key] && GetWin32State()->prev_input->down[key];
-}
-LCORE bool PlatformKeyDown(LKey key) { return GetWin32State()->cur_input->down[key]; }
-
-LCORE Vec2 PlatformMousePositionScreen() { return GetWin32State()->cur_input->mouse_pos_screen; }
-
 // This function just exists to process and remove from the queue message types we don't handle in the message handling
 // loop below.
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
