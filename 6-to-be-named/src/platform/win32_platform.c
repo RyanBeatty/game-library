@@ -17,9 +17,6 @@ typedef struct {
     // The polling window is the time between the calls to ProcessInput().
     PlatformInput input;
 
-    // Origin (0, 0) is top left corner.
-    Vec2 mouse_pos_screen_win32;
-
     bool controller_connected[WIN32_MAX_CONTROLLERS];
     // Last tick we checked controller was connected.
     LARGE_INTEGER prev_controller_connectivity_check_tick[WIN32_MAX_CONTROLLERS];
@@ -758,7 +755,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
                     cur_controller->cursor_pos_screen = prev_controller->cursor_pos_screen;
                 }
-                cur_input->mouse_pos_screen_win32 = w32state->prev_input->mouse_pos_screen_win32;
 
                 // If a controller was connected last frame, consider it still connected.
                 for (isize i = 0; i < ArraySizeOf(cur_input->controller_connected); ++i) {
@@ -782,7 +778,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     // Captures when the mouse is moved while over the active window.
                     i32 xpos = GET_X_LPARAM(msg.lParam);
                     i32 ypos = GET_Y_LPARAM(msg.lParam);
-                    Vec2 pos_screen_win32 = Vec2Lit(xpos, ypos);
+                    Vec2 pos_screen_win32 = Vec2Lit(xpos, ypos);  // Origin (0, 0) is top left corner.
 
                     // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
                     // bottom left.
