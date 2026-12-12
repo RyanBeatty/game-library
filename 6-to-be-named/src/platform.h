@@ -206,6 +206,11 @@ typedef struct {
 } PlatformButtonState;
 
 typedef struct {
+    // Where the virtualized cursor is in screen space. Mostly used for determing if we clicked a UI element.
+    // The coordinates are guaranteed to be integer coordinates, no floating portion.
+    // NOTE: We assume that 0, 0 is the bottom left
+    Vec2 cursor_pos_screen;
+
     PlatformButtonState buttons[LKEY_COUNT];
 } PlatformControllerState;
 
@@ -283,7 +288,6 @@ typedef enum {
 } GameButtonType;
 
 typedef struct {
-    bool connected;
     // The idea behind this is to virtualize a game controller. Instead of the game checking was the physical button A
     // pressed or was the physical Key WASD pressed, check was the "bottom button on the controller" pressed. The
     // platform layer then just fills out this struct and passes it to the game. This does mean that we only support a

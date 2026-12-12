@@ -746,14 +746,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             {
                 *cur_input = zero_input;
 
-                // set down state from the prev input state since we may not have received a new message stating the key
-                // has been released.
-                PlatformControllerState* cur_controller = &cur_input->input.controllers[0];
-                PlatformControllerState* prev_controller = &prev_input->input.controllers[0];
-                for (isize i = 0; i < ArraySizeOf(cur_controller->buttons); ++i) {
-                    cur_controller->buttons[i].ended_down = prev_controller->buttons[i].ended_down;
-                }
+                // Copy controller state from prev to cur.
+                {
+                    // set down state from the prev input state since we may not have received a new message stating the
+                    // key has been released.
+                    PlatformControllerState* cur_controller = &cur_input->input.controllers[0];
+                    PlatformControllerState* prev_controller = &prev_input->input.controllers[0];
+                    for (isize i = 0; i < ArraySizeOf(cur_controller->buttons); ++i) {
+                        cur_controller->buttons[i].ended_down = prev_controller->buttons[i].ended_down;
+                    }
 
+                    cur_controller->cursor_pos_screen = prev_controller->cursor_pos_screen;
+                }
                 cur_input->mouse_pos_screen_win32 = w32state->prev_input->mouse_pos_screen_win32;
 
                 // If a controller was connected last frame, consider it still connected.
@@ -765,6 +769,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             }
 
             // Poll keyboard and mouse input
+            // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
             while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
                 if (msg.message == WM_QUIT) {
                     running = false;
@@ -777,8 +782,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     // Captures when the mouse is moved while over the active window.
                     i32 xpos = GET_X_LPARAM(msg.lParam);
                     i32 ypos = GET_Y_LPARAM(msg.lParam);
-                    Vec2 pos_screen = Vec2Lit(xpos, ypos);
-                    w32state->cur_input->mouse_pos_screen_win32 = pos_screen;
+                    Vec2 pos_screen_win32 = Vec2Lit(xpos, ypos);
+
+                    // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
+                    // bottom left.
+                    Vec2 pos_screen = pos_screen_win32;
+                    f32 viewport_height =
+                        PlatformScreenHeight();  // This is NOT the viewport height, but just use this for now.
+                    pos_screen.y = viewport_height - pos_screen.y;
+                    cur_input->input.controllers[0].cursor_pos_screen = pos_screen;
+                    PlatformLog(LLOG_INFO, "Mouse Win32(%f, %f) | Game(%f, %f)", pos_screen_win32.x, pos_screen_win32.y,
+                                cur_input->input.controllers[0].cursor_pos_screen.x,
+                                cur_input->input.controllers[0].cursor_pos_screen.y);
                 } else if (msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONUP) {
                     // left mouse.
                     Win32InputMarkKeyEvent(cur_input, LKEY_LBUTTON, msg.message == WM_LBUTTONDOWN);
@@ -847,31 +862,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         // case that pressed event will be lost.
         GameInput input = {0};
         {
-            {
-                GameControllerState* controller = &input.controllers[0];
-
-                Win32Input* keyboard = w32state->cur_input;
-                controller->connected = true;
-
-                // // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
-                // controller->action_up.down = keyboard->down['C'];
-
-                {
-                    // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
-                    // bottom left.
-
-                    Vec2 pos_screen = keyboard->mouse_pos_screen_win32;
-                    f32 viewport_height =
-                        PlatformScreenHeight();  // This is NOT the viewport height, but just use this for now.
-                    pos_screen.y = viewport_height - pos_screen.y;
-                    controller->cursor_pos = pos_screen;
-                    // PlatformLog(LLOG_INFO, "Mouse %f %f", pos_screen.x, pos_screen.y);
-
-                    Vec2 cursor_world = GameScreenToWorld2D(pos_screen);
-                    controller->cursor_pos_world = cursor_world;
-                }
-            }
-
             // map controller state
             // {
             //     Win32Input* cur_input = w32state->cur_input;

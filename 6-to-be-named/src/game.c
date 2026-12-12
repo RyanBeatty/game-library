@@ -5542,6 +5542,9 @@ void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
         GameButtonState* gbutton = &gcontroller->buttons[game_button_type];
         gbutton->down = pbutton->ended_down;
         gbutton->pressed = !pbutton->ended_down && pbutton->half_transitions >= 1;
+
+        // Vec2 cursor_world = GameScreenToWorld2D(pos_screen);
+        // controller->cursor_pos_world = cursor_world;
     }
 }
 
