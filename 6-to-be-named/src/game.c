@@ -5528,15 +5528,21 @@ void GameInit() {
 }
 
 void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
-    PlatformControllerState* pcontroller = &platform_input->controllers[0];
-    GameControllerState* gcontroller = &game_input->controllers[0];
+    static GameButtonType GBUTTON_TO_KEY[] = {
+        [GB_ACTION_DOWN] = LKEY_LBUTTON,
+        [GB_QUIT] = LKEY_ESCAPE,
+    };
 
-    PlatformButtonState* pbutton = &pcontroller->buttons[LKEY_LBUTTON];
-    GameButtonState* gbutton = &gcontroller->buttons[GB_ACTION_DOWN];
-    gbutton->down = pbutton->ended_down;
-    gbutton->pressed = !pbutton->ended_down && pbutton->half_transitions >= 1;
-    // PlatformLog(LLOG_INFO, "lkey down=%d | half transitions=%d", pbutton->ended_down, pbutton->half_transitions);
-    // PlatformLog(LLOG_INFO, "lkey down=%d | pressed=%d", gbutton->down, gbutton->pressed);
+    for (isize i = 0; i < ArraySizeOf(GBUTTON_TO_KEY); ++i) {
+        PlatformControllerState* pcontroller = &platform_input->controllers[0];
+        GameControllerState* gcontroller = &game_input->controllers[0];
+
+        GameButtonType game_button_type = (GameButtonType)i;
+        PlatformButtonState* pbutton = &pcontroller->buttons[GBUTTON_TO_KEY[game_button_type]];
+        GameButtonState* gbutton = &gcontroller->buttons[game_button_type];
+        gbutton->down = pbutton->ended_down;
+        gbutton->pressed = !pbutton->ended_down && pbutton->half_transitions >= 1;
+    }
 }
 
 void GameTick(f64 dt, GameInput* input) {

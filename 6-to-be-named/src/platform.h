@@ -232,6 +232,7 @@ typedef enum {
     GB_ACTION_RIGHT,
     GB_LEFT_SHOULDER,
     GB_RIGHT_SHOULDER,
+    GB_QUIT,
     GB_COUNT,
 } GameButtonType;
 
@@ -262,6 +263,7 @@ typedef struct {
             GameButtonState action_right;
             GameButtonState left_shoulder;
             GameButtonState right_shoulder;
+            GameButtonState quit;
         };
     };
 
