@@ -5545,6 +5545,8 @@ void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
     }
 }
 
+bool GameShouldQuit(GameInput* input) { return input->controllers[0].action_quit.down; }
+
 void GameTick(f64 dt, GameInput* input) {
     GameState* gstate = &GState;
 

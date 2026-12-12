@@ -775,11 +775,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
                     // PlatformLog(LLOG_DEBUG, "key event: %c down: %d half_transitions: %d", key, cur_input->down[key],
                     //             cur_input->half_transitions[key]);
-
-                    // TODO: Expose platform function for quitting and move this to game layer.
-                    if (cur_input->input.controllers[0].buttons[LKEY_ESCAPE].ended_down) {
-                        PostQuitMessage(0);
-                    }
                 } else if (msg.message == WM_MOUSEMOVE) {
                     // Captures when the mouse is moved while over the active window.
                     i32 xpos = GET_X_LPARAM(msg.lParam);
@@ -923,6 +918,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             // }
 
             GameMapInput(&w32state->cur_input->input, &input);
+
+            // TODO: Expose platform function for quitting and move this to game layer.
+            if (GameShouldQuit(&input)) {
+                PostQuitMessage(0);
+            }
         }
 
         QueryPerformanceCounter(&ticks);

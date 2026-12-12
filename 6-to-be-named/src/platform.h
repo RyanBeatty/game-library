@@ -216,6 +216,52 @@ typedef struct {
     PlatformControllerState controllers[MAX_CONTROLLERS];
 } PlatformInput;
 
+// TODO: Do we really need this? maybe can remove.
+u32 PlatformScreenWidth();
+u32 PlatformScreenHeight();
+
+LCORE void PlatformInit(u32 width, u32 height, u32 target_fps);
+
+typedef u32 SoundId;
+
+const SoundId NULLSOUND = 0;
+
+typedef enum {
+    SF_NONE = 0,
+    SF_PLAY_INFINITE = 1 << 0,
+} SoundFlag;
+
+typedef struct {
+    SoundFlag flags;
+    u32 limit;
+    // how much to pitch up or down the sound. Its a multiplier. e.g. 2.0 is twice as fast (e.g. one octage up). 0.5 is
+    // half as fast (e.g. one octave down).
+    // NOTE: for the moment, this also changes the speed which is maybe less desirable. We should consider a pitch shift
+    // effect (XAPO).
+    f32 pitch;
+} SoundParams;
+
+static const SoundParams SOUND_PARAMS_ZERO = {.flags = 0, .limit = 0, .pitch = 1.0f};
+
+#define SoundParamsZero() SOUND_PARAMS_ZERO
+
+void PlatformInitAudio(byte* buffer, isize cap);
+void PlatformClearSounds();
+// Can load canonical wav files: http://soundfile.sapp.org/doc/WaveFormat/
+SoundId PlatformLoadSound(const char* filename);
+// limit = 0, means no limit
+void PlatformPlaySoundPro(SoundId id, SoundParams params);
+static void PlatformPlaySound(SoundId id, SoundFlag flags) {
+    PlatformPlaySoundPro(id, (SoundParams){.flags = flags, .limit = 0, .pitch = 1.0f});
+}
+
+u32 PlatformSoundCountPlaying(SoundId id);
+void PlatformStopSound(SoundId);
+
+// Read all contents of :filename: into a byte buffer allocated on :perm:. The buffer
+// will have length and capacity equal to the lenght of the file (no null terminator at end).
+ByteBuffer PlatformReadFileBytes(Arena* perm, const char* filename);
+
 typedef struct {
     bool down;
     // True if button ended up this frame and was down the last frame.
@@ -263,7 +309,7 @@ typedef struct {
             GameButtonState action_right;
             GameButtonState left_shoulder;
             GameButtonState right_shoulder;
-            GameButtonState quit;
+            GameButtonState action_quit;
         };
     };
 
@@ -287,48 +333,4 @@ typedef struct {
 
 void GameMapInput(PlatformInput* platform_input, GameInput* game_input);
 
-// TODO: Do we really need this? maybe can remove.
-u32 PlatformScreenWidth();
-u32 PlatformScreenHeight();
-
-LCORE void PlatformInit(u32 width, u32 height, u32 target_fps);
-
-typedef u32 SoundId;
-
-const SoundId NULLSOUND = 0;
-
-typedef enum {
-    SF_NONE = 0,
-    SF_PLAY_INFINITE = 1 << 0,
-} SoundFlag;
-
-typedef struct {
-    SoundFlag flags;
-    u32 limit;
-    // how much to pitch up or down the sound. Its a multiplier. e.g. 2.0 is twice as fast (e.g. one octage up). 0.5 is
-    // half as fast (e.g. one octave down).
-    // NOTE: for the moment, this also changes the speed which is maybe less desirable. We should consider a pitch shift
-    // effect (XAPO).
-    f32 pitch;
-} SoundParams;
-
-static const SoundParams SOUND_PARAMS_ZERO = {.flags = 0, .limit = 0, .pitch = 1.0f};
-
-#define SoundParamsZero() SOUND_PARAMS_ZERO
-
-void PlatformInitAudio(byte* buffer, isize cap);
-void PlatformClearSounds();
-// Can load canonical wav files: http://soundfile.sapp.org/doc/WaveFormat/
-SoundId PlatformLoadSound(const char* filename);
-// limit = 0, means no limit
-void PlatformPlaySoundPro(SoundId id, SoundParams params);
-static void PlatformPlaySound(SoundId id, SoundFlag flags) {
-    PlatformPlaySoundPro(id, (SoundParams){.flags = flags, .limit = 0, .pitch = 1.0f});
-}
-
-u32 PlatformSoundCountPlaying(SoundId id);
-void PlatformStopSound(SoundId);
-
-// Read all contents of :filename: into a byte buffer allocated on :perm:. The buffer
-// will have length and capacity equal to the lenght of the file (no null terminator at end).
-ByteBuffer PlatformReadFileBytes(Arena* perm, const char* filename);
+bool GameShouldQuit(GameInput* game_input);
