@@ -13,14 +13,13 @@
 #endif
 
 #define MAX_CONTROLLERS 1
-#define MAX_KEYS 256
 typedef struct {
     // The polling window is the time between the calls to ProcessInput().
 
     // Did the key end the polling window down.
-    bool down[MAX_KEYS];
+    bool down[LKEY_COUNT];
     // How many half transitions did the key go though during the polling window.
-    u32 half_transitions[MAX_KEYS];
+    u32 half_transitions[LKEY_COUNT];
 
     // Origin (0, 0) is top left corner.
     Vec2 mouse_pos_screen;
@@ -49,6 +48,11 @@ typedef struct {
 
 static Win32State W32State = {0};
 #define GetWin32State() (&W32State)
+
+static LKey Win32MapTranslateKey(WPARAM wParam, LPARAM lParam) {
+    LKey key = (LKey)wParam;
+    return key;
+}
 
 ////////////////////////////////////////////////////////////////////////////////////
 // Input
@@ -764,7 +768,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     running = false;
                     break;
                 } else if (msg.message == WM_KEYDOWN || msg.message == WM_KEYUP) {
-                    LKey key = (LKey)msg.wParam;
+                    LKey key = Win32MapTranslateKey(msg.wParam, msg.lParam);
                     bool down = msg.message == WM_KEYDOWN;
                     Win32InputMarkKeyEvent(cur_input, key, down);
 
