@@ -24,6 +24,8 @@ typedef struct {
 } Win32Input;
 
 typedef struct {
+    bool running;
+
     // rectangle of the drawable area of the window. this is different from the full window size.
     RECT client_rect;
 
@@ -705,6 +707,175 @@ LCORE void PlatformInit(u32 width, u32 height, u32 target_fps) {
     ShowWindow(w32state->window_handle, w32state->n_cmd_show);
 }
 
+static void Win32PollInput(Win32State* w32state) {
+    static Win32Input WIN32INPUT_ZERO = {0};
+
+    // Swap prev and cur input.
+    Win32Input* temp = w32state->prev_input;
+    w32state->prev_input = w32state->cur_input;
+    w32state->cur_input = temp;
+    Win32Input* cur_input = w32state->cur_input;
+    Win32Input* prev_input = w32state->prev_input;
+
+    // Copy any state from prev to cur input.
+    {
+        *cur_input = WIN32INPUT_ZERO;
+
+        // Copy controller state from prev to cur.
+        {
+            // set down state from the prev input state since we may not have received a new message stating the
+            // key has been released.
+            PlatformControllerState* cur_controller = &cur_input->input.controllers[0];
+            PlatformControllerState* prev_controller = &prev_input->input.controllers[0];
+            for (isize i = 0; i < ArraySizeOf(cur_controller->buttons); ++i) {
+                cur_controller->buttons[i].ended_down = prev_controller->buttons[i].ended_down;
+            }
+
+            cur_controller->cursor_pos_screen = prev_controller->cursor_pos_screen;
+        }
+
+        // If a controller was connected last frame, consider it still connected.
+        for (isize i = 0; i < ArraySizeOf(cur_input->controller_connected); ++i) {
+            cur_input->controller_connected[i] = w32state->prev_input->controller_connected[i];
+            cur_input->prev_controller_connectivity_check_tick[i] =
+                w32state->prev_input->prev_controller_connectivity_check_tick[i];
+        }
+    }
+
+    MSG msg = {};
+
+    // Poll keyboard and mouse input
+    // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
+    while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
+        if (msg.message == WM_QUIT) {
+            w32state->running = false;
+            break;
+        } else if (msg.message == WM_KEYDOWN || msg.message == WM_KEYUP) {
+            LKey key = Win32MapTranslateKey(msg.wParam, msg.lParam);
+            bool down = msg.message == WM_KEYDOWN;
+            Win32InputMarkKeyEvent(cur_input, key, down);
+        } else if (msg.message == WM_MOUSEMOVE) {
+            // Captures when the mouse is moved while over the active window.
+            i32 xpos = GET_X_LPARAM(msg.lParam);
+            i32 ypos = GET_Y_LPARAM(msg.lParam);
+            Vec2 pos_screen_win32 = Vec2Lit(xpos, ypos);  // Origin (0, 0) is top left corner.
+
+            // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
+            // bottom left.
+            Vec2 pos_screen = pos_screen_win32;
+            f32 viewport_height =
+                PlatformScreenHeight();  // This is NOT the viewport height, but just use this for now.
+            pos_screen.y = viewport_height - pos_screen.y;
+            cur_input->input.controllers[0].cursor_pos_screen = pos_screen;
+            // PlatformLog(LLOG_INFO, "Mouse Win32(%f, %f) | Game(%f, %f)", pos_screen_win32.x, pos_screen_win32.y,
+            //             cur_input->input.controllers[0].cursor_pos_screen.x,
+            //             cur_input->input.controllers[0].cursor_pos_screen.y);
+        } else if (msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONUP) {
+            // left mouse.
+            Win32InputMarkKeyEvent(cur_input, LKEY_LBUTTON, msg.message == WM_LBUTTONDOWN);
+        } else if (msg.message == WM_RBUTTONDOWN || msg.message == WM_RBUTTONUP) {
+            // right mouse.
+            Win32InputMarkKeyEvent(cur_input, LKEY_RBUTTON, msg.message == WM_RBUTTONDOWN);
+        } else {
+            // Translates char input related messages (e.g. key up/down). seems like it doesn't modify
+            // msg struct and just adds more messages to the queue. do we even need this?
+            // TranslateMessage(&msg);
+
+            // Calls our windows procedure to process the message. I think we need to do this so that any
+            // message types not processed above are removed from the queue.
+            DispatchMessage(&msg);
+        }
+    }
+
+    // // Poll Controller input.
+    // // https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput
+    // // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_state
+    // // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad
+    // {
+    //     for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
+    //         LARGE_INTEGER connectivity_check_tick = {0};
+    //         QueryPerformanceCounter(&connectivity_check_tick);
+
+    //         if (cur_input->controller_connected[i]) {
+    //             cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
+    //             XINPUT_STATE* controller_state = &cur_input->controller_state[i];
+    //             DWORD result = XInputGetState(i, controller_state);
+    //             if (result == ERROR_SUCCESS) {
+    //             } else {
+    //                 PlatformLog(LLOG_DEBUG, "Controller %d Has disconnected Connected", i);
+    //                 cur_input->controller_connected[i] = false;
+    //             }
+
+    //         } else {
+    //             f32 dt_since_last_check = (connectivity_check_tick.QuadPart -
+    //                                        cur_input->prev_controller_connectivity_check_tick[i].QuadPart) *
+    //                                       sec_per_ticks;
+    //             if (dt_since_last_check >= 2.0f) {
+    //                 cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
+
+    //                 XINPUT_STATE* controller_state = &cur_input->controller_state[i];
+    //                 DWORD result = XInputGetState(i, controller_state);
+    //                 if (result == ERROR_SUCCESS) {
+    //                     PlatformLog(LLOG_DEBUG, "Controller %d Connected", i);
+    //                     cur_input->controller_connected[i] = true;
+    //                 } else {
+    //                     // TODO: Maybe only log this every nth time or something?
+    //                     // PlatformLog(LLOG_DEBUG, "Controller %d NOT Connected", i);
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+
+    // PlatformLog(LLOG_INFO, "mouse key down: %d | half_transitions: %d",
+    //             cur_input->input.controllers[0].buttons[LKEY_LBUTTON].ended_down,
+    //             cur_input->input.controllers[0].buttons[LKEY_LBUTTON].half_transitions);
+
+    // THIS IS KINDA DEAD CODE THAT MIGHT NOT BELONG HERE SINCE ITS INPUT MAPPING BUT PUTTING HERE TO MOVE OUT OF MAIN.
+    // map controller state
+    // {
+    //     Win32Input* cur_input = w32state->cur_input;
+    //     Win32Input* prev_input = w32state->prev_input;
+
+    //     // Detect controller input state.
+    //     for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
+    //         if (!cur_input->controller_connected[i]) {
+    //             continue;
+    //         }
+    //         GameControllerState* controller = &input.controllers[i + 1];
+    //         XINPUT_STATE* controller_state = &cur_input->controller_state[i];
+    //         XINPUT_STATE* controller_state_prev = &prev_input->controller_state[i];
+
+    //         // TODO: For pressed check or really anything using prev input, I might want to think about what
+    //         // happens in the border cases where cur input is connected and prev input was not.
+    //         controller->connected = true;
+    //         controller->action_down.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A;
+    //         controller->action_down.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A) &&
+    //                                           (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_A);
+    //         controller->action_left.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X;
+    //         controller->action_left.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X) &&
+    //                                           (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_X);
+
+    //         Vec2 lpos = Vec2Lit(controller_state->Gamepad.sThumbLX, controller_state->Gamepad.sThumbLY);
+    //         f32 magnitude = f32sqrt((lpos.x * lpos.x) + (lpos.y * lpos.y));
+    //         if (magnitude > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) {
+    //             // clip the magnitude at its expected maximum value. microsoft docs had this, so keep this in
+    //             // here.
+    //             if (magnitude > 32767) {
+    //                 magnitude = 32767;
+    //             }
+
+    //             lpos.x /= magnitude;
+    //             lpos.y /= magnitude;
+    //         } else {
+    //             lpos.x = 0.0f;
+    //             lpos.y = 0.0f;
+    //         }
+    //         controller->left_stick = lpos;
+    //     }
+    // }
+}
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
     Win32State* w32state = GetWin32State();
     w32state->hinstance = hInstance;
@@ -721,191 +892,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     LARGE_INTEGER ticks = {0};
 
-    Win32Input zero_input = {0};
+    w32state->running = true;
 
-    bool running = true;
-    MSG msg = {};
     // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmessage
-    while (running) {
+    while (w32state->running) {
         // LARGE_INTEGER loop_start_tick = {0};
         // QueryPerformanceCounter(&loop_start_tick);
 
-        // Respond to input
-        {
-            // Swap prev and cur input.
-            Win32Input* temp = w32state->prev_input;
-            w32state->prev_input = w32state->cur_input;
-            w32state->cur_input = temp;
-            Win32Input* cur_input = w32state->cur_input;
-            Win32Input* prev_input = w32state->prev_input;
+        Win32PollInput(w32state);
 
-            // Zero out cur input.
-            {
-                *cur_input = zero_input;
-
-                // Copy controller state from prev to cur.
-                {
-                    // set down state from the prev input state since we may not have received a new message stating the
-                    // key has been released.
-                    PlatformControllerState* cur_controller = &cur_input->input.controllers[0];
-                    PlatformControllerState* prev_controller = &prev_input->input.controllers[0];
-                    for (isize i = 0; i < ArraySizeOf(cur_controller->buttons); ++i) {
-                        cur_controller->buttons[i].ended_down = prev_controller->buttons[i].ended_down;
-                    }
-
-                    cur_controller->cursor_pos_screen = prev_controller->cursor_pos_screen;
-                }
-
-                // If a controller was connected last frame, consider it still connected.
-                for (isize i = 0; i < ArraySizeOf(cur_input->controller_connected); ++i) {
-                    cur_input->controller_connected[i] = w32state->prev_input->controller_connected[i];
-                    cur_input->prev_controller_connectivity_check_tick[i] =
-                        w32state->prev_input->prev_controller_connectivity_check_tick[i];
-                }
-            }
-
-            // Poll keyboard and mouse input
-            // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
-            while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
-                if (msg.message == WM_QUIT) {
-                    running = false;
-                    break;
-                } else if (msg.message == WM_KEYDOWN || msg.message == WM_KEYUP) {
-                    LKey key = Win32MapTranslateKey(msg.wParam, msg.lParam);
-                    bool down = msg.message == WM_KEYDOWN;
-                    Win32InputMarkKeyEvent(cur_input, key, down);
-                } else if (msg.message == WM_MOUSEMOVE) {
-                    // Captures when the mouse is moved while over the active window.
-                    i32 xpos = GET_X_LPARAM(msg.lParam);
-                    i32 ypos = GET_Y_LPARAM(msg.lParam);
-                    Vec2 pos_screen_win32 = Vec2Lit(xpos, ypos);  // Origin (0, 0) is top left corner.
-
-                    // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
-                    // bottom left.
-                    Vec2 pos_screen = pos_screen_win32;
-                    f32 viewport_height =
-                        PlatformScreenHeight();  // This is NOT the viewport height, but just use this for now.
-                    pos_screen.y = viewport_height - pos_screen.y;
-                    cur_input->input.controllers[0].cursor_pos_screen = pos_screen;
-                    PlatformLog(LLOG_INFO, "Mouse Win32(%f, %f) | Game(%f, %f)", pos_screen_win32.x, pos_screen_win32.y,
-                                cur_input->input.controllers[0].cursor_pos_screen.x,
-                                cur_input->input.controllers[0].cursor_pos_screen.y);
-                } else if (msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONUP) {
-                    // left mouse.
-                    Win32InputMarkKeyEvent(cur_input, LKEY_LBUTTON, msg.message == WM_LBUTTONDOWN);
-                } else if (msg.message == WM_RBUTTONDOWN || msg.message == WM_RBUTTONUP) {
-                    // right mouse.
-                    Win32InputMarkKeyEvent(cur_input, LKEY_RBUTTON, msg.message == WM_RBUTTONDOWN);
-                } else {
-                    // Translates char input related messages (e.g. key up/down). seems like it doesn't modify
-                    // msg struct and just adds more messages to the queue. do we even need this?
-                    // TranslateMessage(&msg);
-
-                    // Calls our windows procedure to process the message. I think we need to do this so that any
-                    // message types not processed above are removed from the queue.
-                    DispatchMessage(&msg);
-                }
-            }
-
-            // // Poll Controller input.
-            // // https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput
-            // // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_state
-            // // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad
-            // {
-            //     for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
-            //         LARGE_INTEGER connectivity_check_tick = {0};
-            //         QueryPerformanceCounter(&connectivity_check_tick);
-
-            //         if (cur_input->controller_connected[i]) {
-            //             cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
-            //             XINPUT_STATE* controller_state = &cur_input->controller_state[i];
-            //             DWORD result = XInputGetState(i, controller_state);
-            //             if (result == ERROR_SUCCESS) {
-            //             } else {
-            //                 PlatformLog(LLOG_DEBUG, "Controller %d Has disconnected Connected", i);
-            //                 cur_input->controller_connected[i] = false;
-            //             }
-
-            //         } else {
-            //             f32 dt_since_last_check = (connectivity_check_tick.QuadPart -
-            //                                        cur_input->prev_controller_connectivity_check_tick[i].QuadPart) *
-            //                                       sec_per_ticks;
-            //             if (dt_since_last_check >= 2.0f) {
-            //                 cur_input->prev_controller_connectivity_check_tick[i] = connectivity_check_tick;
-
-            //                 XINPUT_STATE* controller_state = &cur_input->controller_state[i];
-            //                 DWORD result = XInputGetState(i, controller_state);
-            //                 if (result == ERROR_SUCCESS) {
-            //                     PlatformLog(LLOG_DEBUG, "Controller %d Connected", i);
-            //                     cur_input->controller_connected[i] = true;
-            //                 } else {
-            //                     // TODO: Maybe only log this every nth time or something?
-            //                     // PlatformLog(LLOG_DEBUG, "Controller %d NOT Connected", i);
-            //                 }
-            //             }
-            //         }
-            //     }
-            // }
-
-            // PlatformLog(LLOG_INFO, "mouse key down: %d | half_transitions: %d",
-            //             cur_input->input.controllers[0].buttons[LKEY_LBUTTON].ended_down,
-            //             cur_input->input.controllers[0].buttons[LKEY_LBUTTON].half_transitions);
-        }
-
-        // TODO; Translate input to GameInput
-        // TODO: There is a potentially huge source of bugs here with the way pressed works. If we detect a pressed
-        // action and mark it, its possible that we might not advance the simulation on the call to GameTick. In which
-        // case that pressed event will be lost.
         GameInput input = {0};
-        {
-            // map controller state
-            // {
-            //     Win32Input* cur_input = w32state->cur_input;
-            //     Win32Input* prev_input = w32state->prev_input;
+        GameMapInput(&w32state->cur_input->input, &input);
 
-            //     // Detect controller input state.
-            //     for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
-            //         if (!cur_input->controller_connected[i]) {
-            //             continue;
-            //         }
-            //         GameControllerState* controller = &input.controllers[i + 1];
-            //         XINPUT_STATE* controller_state = &cur_input->controller_state[i];
-            //         XINPUT_STATE* controller_state_prev = &prev_input->controller_state[i];
-
-            //         // TODO: For pressed check or really anything using prev input, I might want to think about what
-            //         // happens in the border cases where cur input is connected and prev input was not.
-            //         controller->connected = true;
-            //         controller->action_down.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A;
-            //         controller->action_down.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A) &&
-            //                                           (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_A);
-            //         controller->action_left.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X;
-            //         controller->action_left.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X) &&
-            //                                           (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_X);
-
-            //         Vec2 lpos = Vec2Lit(controller_state->Gamepad.sThumbLX, controller_state->Gamepad.sThumbLY);
-            //         f32 magnitude = f32sqrt((lpos.x * lpos.x) + (lpos.y * lpos.y));
-            //         if (magnitude > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) {
-            //             // clip the magnitude at its expected maximum value. microsoft docs had this, so keep this in
-            //             // here.
-            //             if (magnitude > 32767) {
-            //                 magnitude = 32767;
-            //             }
-
-            //             lpos.x /= magnitude;
-            //             lpos.y /= magnitude;
-            //         } else {
-            //             lpos.x = 0.0f;
-            //             lpos.y = 0.0f;
-            //         }
-            //         controller->left_stick = lpos;
-            //     }
-            // }
-
-            GameMapInput(&w32state->cur_input->input, &input);
-
-            if (GameShouldQuit(&input)) {
-                PostQuitMessage(0);
-            }
+        if (GameShouldQuit(&input)) {
+            PostQuitMessage(0);
         }
 
         QueryPerformanceCounter(&ticks);
