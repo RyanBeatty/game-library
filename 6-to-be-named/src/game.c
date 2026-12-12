@@ -5528,16 +5528,15 @@ void GameInit() {
 }
 
 void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
-    for (isize i = 0; i < MAX_CONTROLLERS; ++i) {
-        PlatformControllerState* pcontroller = &platform_input->controllers[i];
-        GameControllerState* gcontroller = &game_input->controllers[0];
+    PlatformControllerState* pcontroller = &platform_input->controllers[0];
+    GameControllerState* gcontroller = &game_input->controllers[0];
 
-        PlatformButtonState* pbutton = &pcontroller->buttons[LKEY_LBUTTON];
-        GameButtonState* gbutton = &gcontroller->buttons[GB_ACTION_DOWN];
-        gbutton->down = pbutton->ended_down;
-        gbutton->pressed = !pbutton->ended_down && pbutton->half_transitions >= 1;
-        PlatformLog(LLOG_INFO, "lkey down=%d | pressed=%d", gbutton->down, gbutton->pressed);
-    }
+    PlatformButtonState* pbutton = &pcontroller->buttons[LKEY_LBUTTON];
+    GameButtonState* gbutton = &gcontroller->buttons[GB_ACTION_DOWN];
+    gbutton->down = pbutton->ended_down;
+    gbutton->pressed = !pbutton->ended_down && pbutton->half_transitions >= 1;
+    // PlatformLog(LLOG_INFO, "lkey down=%d | half transitions=%d", pbutton->ended_down, pbutton->half_transitions);
+    PlatformLog(LLOG_INFO, "lkey down=%d | pressed=%d", gbutton->down, gbutton->pressed);
 }
 
 void GameTick(f64 dt, GameInput* input) {

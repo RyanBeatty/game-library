@@ -17,11 +17,6 @@ typedef struct {
     // The polling window is the time between the calls to ProcessInput().
     PlatformInput input;
 
-    // Did the key end the polling window down.
-    bool down[LKEY_COUNT];
-    // How many half transitions did the key go though during the polling window.
-    u32 half_transitions[LKEY_COUNT];
-
     // Origin (0, 0) is top left corner.
     Vec2 mouse_pos_screen;
 
@@ -85,12 +80,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
 }
 
 void Win32InputMarkKeyEvent(Win32Input* input, LKey key, bool down) {
-    if (down != input->down[key]) {
-        ++input->half_transitions[key];
-        ++input->input.controllers[0].buttons[key].half_transitions;
-    }
-    input->down[key] = down;
-    input->input.controllers[0].buttons[key].ended_down = down;
+    PlatformButtonState* button = &input->input.controllers[0].buttons[key];
+    button->half_transitions += down != button->ended_down ? 1 : 0;
+    button->ended_down = down;
 }
 
 HWND Win32CreateWindow(HINSTANCE hinstance, u32 width, u32 height, HDC* dc) {
@@ -748,15 +740,19 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             w32state->prev_input = w32state->cur_input;
             w32state->cur_input = temp;
             Win32Input* cur_input = w32state->cur_input;
+            Win32Input* prev_input = w32state->prev_input;
 
             // Zero out cur input.
             {
                 *cur_input = zero_input;
                 // set down state from the prev input state since we may not have received a new message stating the key
                 // has been released.
-                for (i32 i = 0; i < ArraySizeOf(cur_input->down); ++i) {
-                    cur_input->down[i] = w32state->prev_input->down[i];
+                PlatformControllerState* cur_controller = &cur_input->input.controllers[0];
+                PlatformControllerState* prev_controller = &prev_input->input.controllers[0];
+                for (isize i = 0; i < ArraySizeOf(cur_controller->buttons); ++i) {
+                    cur_controller->buttons[i].ended_down = prev_controller->buttons[i].ended_down;
                 }
+
                 cur_input->mouse_pos_screen = w32state->prev_input->mouse_pos_screen;
 
                 // If a controller was connected last frame, consider it still connected.
@@ -781,7 +777,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     //             cur_input->half_transitions[key]);
 
                     // TODO: Expose platform function for quitting and move this to game layer.
-                    if (cur_input->down[LKEY_ESCAPE]) {
+                    if (cur_input->input.controllers[0].buttons[LKEY_ESCAPE].ended_down) {
                         PostQuitMessage(0);
                     }
                 } else if (msg.message == WM_MOUSEMOVE) {
@@ -846,6 +842,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     }
                 }
             }
+
+            // PlatformLog(LLOG_INFO, "mouse key down: %d | half_transitions: %d",
+            //             cur_input->input.controllers[0].buttons[LKEY_LBUTTON].ended_down,
+            //             cur_input->input.controllers[0].buttons[LKEY_LBUTTON].half_transitions);
         }
 
         // TODO; Translate input to GameInput
@@ -861,30 +861,30 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 Win32Input* keyboard_prev = w32state->prev_input;
                 controller->connected = true;
 
-                // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
-                controller->action_up.down = keyboard->down['C'];
-                controller->action_up.pressed = !keyboard->down['C'] && keyboard_prev->down['C'];
-                controller->action_down.down = keyboard->down['W'];
-                controller->action_down.pressed = !keyboard->down['W'] && keyboard_prev->down['W'];
-                controller->action_left.down = keyboard->down[VK_SPACE];
-                controller->action_left.pressed = !keyboard->down[VK_SPACE] && keyboard_prev->down[VK_SPACE];
-                controller->action_right.down = keyboard->down['S'];
-                controller->action_right.pressed = !keyboard->down['S'] && keyboard_prev->down['S'];
+                // // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
+                // controller->action_up.down = keyboard->down['C'];
+                // controller->action_up.pressed = !keyboard->down['C'] && keyboard_prev->down['C'];
+                // controller->action_down.down = keyboard->down['W'];
+                // controller->action_down.pressed = !keyboard->down['W'] && keyboard_prev->down['W'];
+                // controller->action_left.down = keyboard->down[VK_SPACE];
+                // controller->action_left.pressed = !keyboard->down[VK_SPACE] && keyboard_prev->down[VK_SPACE];
+                // controller->action_right.down = keyboard->down['S'];
+                // controller->action_right.pressed = !keyboard->down['S'] && keyboard_prev->down['S'];
 
-                controller->left_stick.x += keyboard->down[VK_RIGHT] ? 1.0f : 0.0f;
-                controller->left_stick.x += keyboard->down[VK_LEFT] ? -1.0f : 0.0f;
-                controller->left_stick.y += keyboard->down[VK_UP] ? 1.0f : 0.0f;
-                controller->left_stick.y += keyboard->down[VK_DOWN] ? -1.0f : 0.0f;
+                // controller->left_stick.x += keyboard->down[VK_RIGHT] ? 1.0f : 0.0f;
+                // controller->left_stick.x += keyboard->down[VK_LEFT] ? -1.0f : 0.0f;
+                // controller->left_stick.y += keyboard->down[VK_UP] ? 1.0f : 0.0f;
+                // controller->left_stick.y += keyboard->down[VK_DOWN] ? -1.0f : 0.0f;
 
-                // dpad
-                controller->move_up.down = keyboard->down['W'];
-                controller->move_up.pressed = !keyboard->down['W'] && keyboard_prev->down['W'];
-                controller->move_down.down = keyboard->down['S'];
-                controller->move_down.pressed = !keyboard->down['S'] && keyboard_prev->down['S'];
-                controller->move_left.down = keyboard->down['A'];
-                controller->move_left.pressed = !keyboard->down['A'] && keyboard_prev->down['A'];
-                controller->move_right.down = keyboard->down['D'];
-                controller->move_right.pressed = !keyboard->down['D'] && keyboard_prev->down['D'];
+                // // dpad
+                // controller->move_up.down = keyboard->down['W'];
+                // controller->move_up.pressed = !keyboard->down['W'] && keyboard_prev->down['W'];
+                // controller->move_down.down = keyboard->down['S'];
+                // controller->move_down.pressed = !keyboard->down['S'] && keyboard_prev->down['S'];
+                // controller->move_left.down = keyboard->down['A'];
+                // controller->move_left.pressed = !keyboard->down['A'] && keyboard_prev->down['A'];
+                // controller->move_right.down = keyboard->down['D'];
+                // controller->move_right.pressed = !keyboard->down['D'] && keyboard_prev->down['D'];
 
                 {
                     // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
@@ -900,14 +900,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     Vec2 cursor_world = GameScreenToWorld2D(pos_screen);
                     controller->cursor_pos_world = cursor_world;
 
-                    controller->action_down.down |= keyboard->down[VK_LBUTTON];
-                    controller->action_down.pressed |= !keyboard->down[VK_LBUTTON] && keyboard_prev->down[VK_LBUTTON];
-                    controller->action_down.down |= keyboard->down[VK_SPACE];
-                    controller->action_down.pressed |= !keyboard->down[VK_SPACE] && keyboard_prev->down[VK_SPACE];
+                    // controller->action_down.down |= keyboard->down[VK_LBUTTON];
+                    // controller->action_down.pressed |= !keyboard->down[VK_LBUTTON] &&
+                    // keyboard_prev->down[VK_LBUTTON]; controller->action_down.down |= keyboard->down[VK_SPACE];
+                    // controller->action_down.pressed |= !keyboard->down[VK_SPACE] && keyboard_prev->down[VK_SPACE];
 
-                    controller->right_shoulder.down |= keyboard->down[VK_RBUTTON];
-                    controller->right_shoulder.pressed |=
-                        !keyboard->down[VK_RBUTTON] && keyboard_prev->down[VK_RBUTTON];
+                    // controller->right_shoulder.down |= keyboard->down[VK_RBUTTON];
+                    // controller->right_shoulder.pressed |=
+                    //     !keyboard->down[VK_RBUTTON] && keyboard_prev->down[VK_RBUTTON];
                 }
             }
 
