@@ -15,6 +15,7 @@
 #define WIN32_MAX_CONTROLLERS 1
 typedef struct {
     // The polling window is the time between the calls to ProcessInput().
+    PlatformInput input;
 
     // Did the key end the polling window down.
     bool down[LKEY_COUNT];
@@ -86,8 +87,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
 void Win32InputMarkKeyEvent(Win32Input* input, LKey key, bool down) {
     if (down != input->down[key]) {
         ++input->half_transitions[key];
+        ++input->input.controllers[0].buttons[key].half_transitions;
     }
     input->down[key] = down;
+    input->input.controllers[0].buttons[key].ended_down = down;
 }
 
 HWND Win32CreateWindow(HINSTANCE hinstance, u32 width, u32 height, HDC* dc) {
@@ -764,6 +767,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 }
             }
 
+            // Poll keyboard and mouse input
             while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
                 if (msg.message == WM_QUIT) {
                     running = false;
@@ -803,7 +807,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 }
             }
 
-            // Controller input.
+            // Poll Controller input.
             // https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput
             // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_state
             // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad
@@ -907,46 +911,51 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 }
             }
 
-            {
-                Win32Input* cur_input = w32state->cur_input;
-                Win32Input* prev_input = w32state->prev_input;
+            // map controller state
+            // {
+            //     Win32Input* cur_input = w32state->cur_input;
+            //     Win32Input* prev_input = w32state->prev_input;
 
-                for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
-                    if (!cur_input->controller_connected[i]) {
-                        continue;
-                    }
-                    GameControllerState* controller = &input.controllers[i + 1];
-                    XINPUT_STATE* controller_state = &cur_input->controller_state[i];
-                    XINPUT_STATE* controller_state_prev = &prev_input->controller_state[i];
+            //     // Detect controller input state.
+            //     for (isize i = 0; i < ArraySizeOf(cur_input->controller_state); ++i) {
+            //         if (!cur_input->controller_connected[i]) {
+            //             continue;
+            //         }
+            //         GameControllerState* controller = &input.controllers[i + 1];
+            //         XINPUT_STATE* controller_state = &cur_input->controller_state[i];
+            //         XINPUT_STATE* controller_state_prev = &prev_input->controller_state[i];
 
-                    // TODO: For pressed check or really anything using prev input, I might want to think about what
-                    // happens in the border cases where cur input is connected and prev input was not.
-                    controller->connected = true;
-                    controller->action_down.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A;
-                    controller->action_down.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A) &&
-                                                      (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_A);
-                    controller->action_left.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X;
-                    controller->action_left.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X) &&
-                                                      (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_X);
+            //         // TODO: For pressed check or really anything using prev input, I might want to think about what
+            //         // happens in the border cases where cur input is connected and prev input was not.
+            //         controller->connected = true;
+            //         controller->action_down.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A;
+            //         controller->action_down.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_A) &&
+            //                                           (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_A);
+            //         controller->action_left.down = controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X;
+            //         controller->action_left.pressed = !(controller_state->Gamepad.wButtons & XINPUT_GAMEPAD_X) &&
+            //                                           (controller_state_prev->Gamepad.wButtons & XINPUT_GAMEPAD_X);
 
-                    Vec2 lpos = Vec2Lit(controller_state->Gamepad.sThumbLX, controller_state->Gamepad.sThumbLY);
-                    f32 magnitude = f32sqrt((lpos.x * lpos.x) + (lpos.y * lpos.y));
-                    if (magnitude > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) {
-                        // clip the magnitude at its expected maximum value. microsoft docs had this, so keep this in
-                        // here.
-                        if (magnitude > 32767) {
-                            magnitude = 32767;
-                        }
+            //         Vec2 lpos = Vec2Lit(controller_state->Gamepad.sThumbLX, controller_state->Gamepad.sThumbLY);
+            //         f32 magnitude = f32sqrt((lpos.x * lpos.x) + (lpos.y * lpos.y));
+            //         if (magnitude > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE) {
+            //             // clip the magnitude at its expected maximum value. microsoft docs had this, so keep this in
+            //             // here.
+            //             if (magnitude > 32767) {
+            //                 magnitude = 32767;
+            //             }
 
-                        lpos.x /= magnitude;
-                        lpos.y /= magnitude;
-                    } else {
-                        lpos.x = 0.0f;
-                        lpos.y = 0.0f;
-                    }
-                    controller->left_stick = lpos;
-                }
-            }
+            //             lpos.x /= magnitude;
+            //             lpos.y /= magnitude;
+            //         } else {
+            //             lpos.x = 0.0f;
+            //             lpos.y = 0.0f;
+            //         }
+            //         controller->left_stick = lpos;
+            //     }
+            // }
+
+            GameInput dummy = {0};
+            GameMapInput(&w32state->cur_input->input, &dummy);
         }
 
         QueryPerformanceCounter(&ticks);

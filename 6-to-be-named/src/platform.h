@@ -283,7 +283,7 @@ typedef struct {
 
 #define GetController(input, idx) (&(input)->controllers[(idx)])
 
-static void GameMapInput(PlatformInput* platform_input, GameInput* game_input);
+void GameMapInput(PlatformInput* platform_input, GameInput* game_input);
 
 // TODO: Do we really need this? maybe can remove.
 u32 PlatformScreenWidth();
