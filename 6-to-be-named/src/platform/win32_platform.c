@@ -18,7 +18,7 @@ typedef struct {
     PlatformInput input;
 
     // Origin (0, 0) is top left corner.
-    Vec2 mouse_pos_screen;
+    Vec2 mouse_pos_screen_win32;
 
     bool controller_connected[WIN32_MAX_CONTROLLERS];
     // Last tick we checked controller was connected.
@@ -745,6 +745,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             // Zero out cur input.
             {
                 *cur_input = zero_input;
+
                 // set down state from the prev input state since we may not have received a new message stating the key
                 // has been released.
                 PlatformControllerState* cur_controller = &cur_input->input.controllers[0];
@@ -753,7 +754,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     cur_controller->buttons[i].ended_down = prev_controller->buttons[i].ended_down;
                 }
 
-                cur_input->mouse_pos_screen = w32state->prev_input->mouse_pos_screen;
+                cur_input->mouse_pos_screen_win32 = w32state->prev_input->mouse_pos_screen_win32;
 
                 // If a controller was connected last frame, consider it still connected.
                 for (isize i = 0; i < ArraySizeOf(cur_input->controller_connected); ++i) {
@@ -777,7 +778,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     i32 xpos = GET_X_LPARAM(msg.lParam);
                     i32 ypos = GET_Y_LPARAM(msg.lParam);
                     Vec2 pos_screen = Vec2Lit(xpos, ypos);
-                    w32state->cur_input->mouse_pos_screen = pos_screen;
+                    w32state->cur_input->mouse_pos_screen_win32 = pos_screen;
                 } else if (msg.message == WM_LBUTTONDOWN || msg.message == WM_LBUTTONUP) {
                     // left mouse.
                     Win32InputMarkKeyEvent(cur_input, LKEY_LBUTTON, msg.message == WM_LBUTTONDOWN);
@@ -859,7 +860,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
                     // bottom left.
 
-                    Vec2 pos_screen = keyboard->mouse_pos_screen;
+                    Vec2 pos_screen = keyboard->mouse_pos_screen_win32;
                     f32 viewport_height =
                         PlatformScreenHeight();  // This is NOT the viewport height, but just use this for now.
                     pos_screen.y = viewport_height - pos_screen.y;
