@@ -5533,19 +5533,19 @@ void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
         [GB_QUIT] = LKEY_ESCAPE,
     };
 
-    for (isize i = 0; i < ArraySizeOf(GBUTTON_TO_KEY); ++i) {
-        PlatformControllerState* pcontroller = &platform_input->controllers[0];
-        GameControllerState* gcontroller = &game_input->controllers[0];
+    PlatformControllerState* pcontroller = &platform_input->controllers[0];
+    GameControllerState* gcontroller = &game_input->controllers[0];
 
+    for (isize i = 0; i < ArraySizeOf(GBUTTON_TO_KEY); ++i) {
         GameButtonType game_button_type = (GameButtonType)i;
         PlatformButtonState* pbutton = &pcontroller->buttons[GBUTTON_TO_KEY[game_button_type]];
         GameButtonState* gbutton = &gcontroller->buttons[game_button_type];
         gbutton->down = pbutton->ended_down;
         gbutton->pressed = !pbutton->ended_down && pbutton->half_transitions >= 1;
-
-        // Vec2 cursor_world = GameScreenToWorld2D(pos_screen);
-        // controller->cursor_pos_world = cursor_world;
     }
+
+    gcontroller->cursor_pos = pcontroller->cursor_pos_screen;
+    gcontroller->cursor_pos_world = GameScreenToWorld2D(gcontroller->cursor_pos);
 }
 
 bool GameShouldQuit(GameInput* input) { return input->controllers[0].action_quit.down; }
