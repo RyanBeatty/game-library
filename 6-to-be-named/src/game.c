@@ -4676,6 +4676,8 @@ typedef struct GameState {
     // The scaling factor we will scale up the game render texture to the screen texture.
     // TODO: We might want to somehow keep screenw/h and this inline. Or just make sure we letterbox or something
     f32 render_to_screen_scale;
+    // The actual screen size dimenions. This should be provided by the platform layer on each tick.
+    Vec2 screen_dims;
 
     bool debug_ever;
 
@@ -5579,6 +5581,8 @@ void GameTick(GameMemory* memory, GameInput* input, f64 dt) {
     // }
 
     gstate->timer += dt;
+
+    gstate->screen_dims = Vec2Scale(gstate->render_dims, gstate->render_to_screen_scale);
 
     // Important this happens before the scene tick as we set init=false here and need to make sure the first
     // tick of the scene is with init=false.

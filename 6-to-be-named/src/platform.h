@@ -331,6 +331,7 @@ BELOW IS PORTIONS OF THE INTERFACE THE GAME LAYER NEEDS TO IMPLEMENT
 typedef struct {
     PlatformApi platform;
 
+    bool game_is_initialized;
     byte* game_memory;
     isize game_memory_size;
 } GameMemory;
