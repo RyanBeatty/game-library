@@ -3346,7 +3346,7 @@ typedef struct {
     // the downscale and the upscale by drawing to screen cancels out so that we appear to have draw text at fontsize X.
     // TODO: This totally breaks if our logical to screen scale factor ever changes such as if someone changes the
     // resolution.
-    f32 scale_factor;
+    i32 scale_factor;
 } LFont;
 
 typedef enum {
@@ -3377,7 +3377,7 @@ typedef struct {
 
 static FontCache FONT_CACHE = {0};
 
-LCORE void FontInit(LFont* font, char* fontfilename, f32 fontsize, f32 scale_factor) {
+LCORE void FontInit(LFont* font, char* fontfilename, f32 fontsize, i32 scale_factor) {
     static LFont FONT_ZERO = {0};
     *font = FONT_ZERO;
     font->fontsize = fontsize;
@@ -3385,7 +3385,7 @@ LCORE void FontInit(LFont* font, char* fontfilename, f32 fontsize, f32 scale_fac
     font->tx = BakeTrueTypeFontBitmap(fontfilename, font->fontsize * font->scale_factor, font->cdata);
 }
 
-LCORE void FontCacheInit(FontCache* fcache, f32 scale_factor) {
+LCORE void FontCacheInit(FontCache* fcache, i32 scale_factor) {
     FontCache zero = {0};
     *fcache = zero;
 
@@ -3435,7 +3435,7 @@ LCORE void PopLFont() {
     ArrPop(&fcache->fontstack);
 }
 
-LCORE void InitFonts(f32 scale_factor) {
+LCORE void InitFonts(i32 scale_factor) {
     FontCache* fcache = &FONT_CACHE;
     FontCacheInit(fcache, scale_factor);
 }
@@ -4675,7 +4675,7 @@ typedef struct GameState {
     Vec2 render_dims;
     // The scaling factor we will scale up the game render texture to the screen texture.
     // TODO: We might want to somehow keep screenw/h and this inline. Or just make sure we letterbox or something
-    f32 render_to_screen_scale;
+    i32 render_to_screen_scale;
     // The actual screen size dimenions. This should be provided by the platform layer on each tick.
     Vec2 screen_dims;
 
@@ -5482,7 +5482,7 @@ void GameInit() {
     gstate->temp = NewArena(temp_buffer, GB(1));
 
     gstate->render_dims = Vec2Lit(640, 360);
-    gstate->render_to_screen_scale = 3.0f;
+    gstate->render_to_screen_scale = 3;
 
     gstate->target_fps = 60;
     gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
