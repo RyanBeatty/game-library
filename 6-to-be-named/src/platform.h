@@ -234,7 +234,9 @@ typedef struct {
 u32 PlatformScreenWidth();
 u32 PlatformScreenHeight();
 
-LCORE void PlatformInit(u32 width, u32 height, u32 target_fps);
+#define PlatformInitDef(name) void(name)(u32 width, u32 height, u32 target_fps)
+LCORE PlatformInitDef(PlatformInit);
+typedef PlatformInitDef(PlatformInitFunc);
 
 typedef u32 SoundId;
 
@@ -277,7 +279,8 @@ void PlatformStopSound(SoundId);
 ByteBuffer PlatformReadFileBytes(Arena* perm, const char* filename);
 
 typedef struct {
-    PlatformLogFunc* platform_log;
+    PlatformLogFunc* log;
+    PlatformInitFunc* init;
 } PlatformApi;
 
 /*
