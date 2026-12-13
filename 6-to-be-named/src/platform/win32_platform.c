@@ -659,7 +659,7 @@ u32 Win32ScreenHeight() {
     return (u32)(w32state->client_rect.bottom - w32state->client_rect.top);
 }
 
-LCORE void PlatformInit(u32 width, u32 height, u32 target_fps) {
+LCORE void PlatformInit(u32 target_fps) {
     Win32State* w32state = GetWin32State();
 
     w32state->cur_input = &w32state->inputs[1];
@@ -670,7 +670,8 @@ LCORE void PlatformInit(u32 width, u32 height, u32 target_fps) {
     // Needed to get correct sized window after creating window.
     // https://stackoverflow.com/questions/29195137/createwindow-on-windows-8-seems-to-create-window-too-large
     SetProcessDPIAware();
-    w32state->window_handle = Win32CreateWindow(w32state->hinstance, width, height, &w32state->dc);
+    iVec2 screen_dims = iVec2Lit(640 * 3, 360 * 3);
+    w32state->window_handle = Win32CreateWindow(w32state->hinstance, screen_dims.x, screen_dims.y, &w32state->dc);
     {
         Win32CreateOpengGLCtx(w32state->dc);
 

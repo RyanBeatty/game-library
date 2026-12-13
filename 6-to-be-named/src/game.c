@@ -5489,7 +5489,7 @@ void GameInit() {
 
     iVec2 screen_dims = iVec2Lit(gstate->render_dims.x * gstate->render_to_screen_scale,
                                  gstate->render_dims.y * gstate->render_to_screen_scale);
-    PlatformInit(screen_dims.x, screen_dims.y, gstate->target_fps);
+    PlatformInit(gstate->target_fps);
 
     isize sound_cap = GB(2);
     byte* sound_buffer = New(&gstate->perm, sound_cap, byte);

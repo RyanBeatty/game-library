@@ -233,7 +233,7 @@ typedef struct {
     PlatformControllerState controllers[MAX_CONTROLLERS];
 } PlatformInput;
 
-#define PlatformInitDef(name) void(name)(u32 width, u32 height, u32 target_fps)
+#define PlatformInitDef(name) void(name)(u32 target_fps)
 LCORE PlatformInitDef(PlatformInit);
 typedef PlatformInitDef(PlatformInitFunc);
 
