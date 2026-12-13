@@ -927,17 +927,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         Win32PollInput(w32state);
 
-        if (GameShouldQuit()) {
-            PostQuitMessage(0);
-        }
-
         QueryPerformanceCounter(&ticks);
         // i64 ticks_dt = ticks.QuadPart - ticks_last.QuadPart;
         f64 dt = (ticks.QuadPart - ticks_last.QuadPart) * sec_per_ticks;
         ticks_last = ticks;
 
         {
-            GameTick(&memory, &w32state->cur_input->input, dt);
+            bool running = GameTick(&memory, &w32state->cur_input->input, dt);
+            if (!running) {
+                PostQuitMessage(0);
+            }
 
             // LARGE_INTEGER swap_buffers_tick = {0};
             // QueryPerformanceCounter(&swap_buffers_tick);

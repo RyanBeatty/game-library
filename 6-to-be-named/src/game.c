@@ -4662,7 +4662,6 @@ typedef struct GameState {
     Arena perm;
     Arena temp;
 
-    bool running;
     bool debug;
     bool update;
     bool render;
@@ -5475,8 +5474,6 @@ void GameInit() {
 
     XorShift64Seed(20250920);
 
-    gstate->running = true;
-
     // Initialize dyanmic memory pool.
     isize cap = GB(4);
     byte* buffer = PlatformAllocate(cap);
@@ -5567,9 +5564,7 @@ void MapPlatformToGameInput(PlatformInput* platform_input, GameInput* game_input
     gcontroller->cursor_pos_world = GameScreenToWorld2D(gcontroller->cursor_pos);
 }
 
-bool GameShouldQuit(void) { return !GState.running; }
-
-void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
+bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     GameState* gstate = &GState;
 
     // Back hacky but thinks makes the most sense to have the game take the raw input and map it to the game semantic
@@ -5578,7 +5573,7 @@ void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     MapPlatformToGameInput(platform_input, &input_value);
     GameInput* input = &input_value;
 
-    gstate->running = !input->controllers[0].action_quit.down;
+    bool running = !input->controllers[0].action_quit.down;
 
     // WIP: delta time snapping.
     // f64 target_dt = 1.0 / 60.0;
@@ -5664,6 +5659,8 @@ void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     }
 
     ++gstate->nframe;
+
+    return running;
 }
 
 ////////////////////////////////////////////////////////////

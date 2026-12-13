@@ -394,11 +394,9 @@ typedef struct {
 
 #define GetController(input, idx) (&(input)->controllers[(idx)])
 
-bool GameShouldQuit(void);
-
 void GameInit();
 
-void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt);
+bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt);
 
 Vec2 GameScreenToWorld2D(Vec2 pos_screen);
 
