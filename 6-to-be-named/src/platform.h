@@ -22,7 +22,9 @@ typedef enum {
     LLOG_FATAL,
 } LogLevel;
 
-LCORE void PlatformLog(LogLevel level, const char* fmt, ...);
+#define PlatformLogDef(name) void(name)(LogLevel level, const char* fmt, ...)
+LCORE PlatformLogDef(PlatformLog);
+typedef PlatformLogDef(PlatformLogFunc);
 
 // This basically follows the window vkey assignments.
 // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
@@ -273,6 +275,10 @@ void PlatformStopSound(SoundId);
 // Read all contents of :filename: into a byte buffer allocated on :perm:. The buffer
 // will have length and capacity equal to the lenght of the file (no null terminator at end).
 ByteBuffer PlatformReadFileBytes(Arena* perm, const char* filename);
+
+typedef struct {
+    PlatformLogFunc* platform_log;
+} PlatformApi;
 
 /*
 ***************************************************************************************************************************
