@@ -5466,44 +5466,12 @@ static void TestL();
 
 // static i32 FD;
 
-void GameInit() {
+static void GameInit2(GameMemory* memory) {
     GameState* gstate = &GState;
-    TestL();
 
-    memset(gstate, 0, sizeof(GameState));
-
+    Assert(!memory->game_is_initialized);
+    memory->game_is_initialized = true;
     XorShift64Seed(20250920);
-
-    // Initialize dyanmic memory pool.
-    isize cap = GB(4);
-    byte* buffer = PlatformAllocate(cap);
-    gstate->perm = NewArena(buffer, cap);
-    byte* temp_buffer = New(&gstate->perm, GB(1), byte);
-    gstate->temp = NewArena(temp_buffer, GB(1));
-
-    gstate->render_dims = Vec2Lit(640, 360);
-    gstate->render_to_screen_scale = 3;
-
-    gstate->target_fps = 60;
-    gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
-
-    iVec2 screen_dims = iVec2Lit(gstate->render_dims.x * gstate->render_to_screen_scale,
-                                 gstate->render_dims.y * gstate->render_to_screen_scale);
-    PlatformInit(gstate->target_fps);
-
-    isize sound_cap = GB(2);
-    byte* sound_buffer = New(&gstate->perm, sound_cap, byte);
-
-    PlatformInitAudio(sound_buffer, sound_cap);
-    InitFonts(gstate->render_to_screen_scale);
-    ParticleSystemInit(&gstate->perm);
-
-    {
-        Arena render_state_arena = NewSubArena(&gstate->perm, MB(1));
-        RenderStateInit(&render_state_arena, screen_dims);
-        Arena render_data_arena = NewSubArena(&gstate->perm, MB(10));
-        RenderDataInit(&render_data_arena);
-    }
 
     LoadSounds();
 
@@ -5542,6 +5510,44 @@ void GameInit() {
 
     // FD = open("frame_updates.tx", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     // Assert(FD != -1);
+}
+
+void GameInit() {
+    GameState* gstate = &GState;
+    TestL();
+
+    memset(gstate, 0, sizeof(GameState));
+
+    // Initialize dyanmic memory pool.
+    isize cap = GB(4);
+    byte* buffer = PlatformAllocate(cap);
+    gstate->perm = NewArena(buffer, cap);
+    byte* temp_buffer = New(&gstate->perm, GB(1), byte);
+    gstate->temp = NewArena(temp_buffer, GB(1));
+
+    gstate->render_dims = Vec2Lit(640, 360);
+    gstate->render_to_screen_scale = 3;
+
+    gstate->target_fps = 60;
+    gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
+
+    iVec2 screen_dims = iVec2Lit(gstate->render_dims.x * gstate->render_to_screen_scale,
+                                 gstate->render_dims.y * gstate->render_to_screen_scale);
+    PlatformInit(gstate->target_fps);
+
+    isize sound_cap = GB(2);
+    byte* sound_buffer = New(&gstate->perm, sound_cap, byte);
+
+    PlatformInitAudio(sound_buffer, sound_cap);
+    InitFonts(gstate->render_to_screen_scale);
+    ParticleSystemInit(&gstate->perm);
+
+    {
+        Arena render_state_arena = NewSubArena(&gstate->perm, MB(1));
+        RenderStateInit(&render_state_arena, screen_dims);
+        Arena render_data_arena = NewSubArena(&gstate->perm, MB(10));
+        RenderDataInit(&render_data_arena);
+    }
 }
 
 void MapPlatformToGameInput(PlatformInput* platform_input, GameInput* game_input) {
@@ -5583,7 +5589,7 @@ bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     bool running = !input->controllers[0].action_quit.down;
 
     if (!memory->game_is_initialized) {
-        memory->game_is_initialized = true;
+        GameInit2(memory);
 
         gstate->render_to_screen_scale = screen_to_scale;
     }
