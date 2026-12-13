@@ -5589,8 +5589,11 @@ bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
 
     gstate->timer += dt;
 
-    gstate->screen_dims = iVec2Lit(gstate->render_dims.x * gstate->render_to_screen_scale,
-                                   gstate->render_dims.y * gstate->render_to_screen_scale);
+    gstate->screen_dims = platform_input->screen_dims;
+    i32 width_scale = gstate->screen_dims.x / gstate->render_dims.x;
+    i32 height_scale = gstate->screen_dims.y / gstate->render_dims.y;
+    Assert(width_scale == height_scale && width_scale == gstate->render_to_screen_scale);
+    gstate->render_to_screen_scale = width_scale;
 
     // Important this happens before the scene tick as we set init=false here and need to make sure the first
     // tick of the scene is with init=false.
