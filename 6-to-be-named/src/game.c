@@ -4662,6 +4662,7 @@ typedef struct GameState {
     Arena perm;
     Arena temp;
 
+    bool running;
     bool debug;
     bool update;
     bool render;
@@ -5474,6 +5475,8 @@ void GameInit() {
 
     XorShift64Seed(20250920);
 
+    gstate->running = true;
+
     // Initialize dyanmic memory pool.
     isize cap = GB(4);
     byte* buffer = PlatformAllocate(cap);
@@ -5543,7 +5546,7 @@ void GameInit() {
     // Assert(FD != -1);
 }
 
-void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
+void MapPlatformToGameInput(PlatformInput* platform_input, GameInput* game_input) {
     static GameButtonType GBUTTON_TO_KEY[] = {
         [GB_ACTION_DOWN] = LKEY_LBUTTON,
         [GB_QUIT] = LKEY_ESCAPE,
@@ -5564,7 +5567,7 @@ void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
     gcontroller->cursor_pos_world = GameScreenToWorld2D(gcontroller->cursor_pos);
 }
 
-bool GameShouldQuit(GameInput* input) { return input->controllers[0].action_quit.down; }
+bool GameShouldQuit(void) { return !GState.running; }
 
 void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     GameState* gstate = &GState;
@@ -5572,8 +5575,10 @@ void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     // Back hacky but thinks makes the most sense to have the game take the raw input and map it to the game semantic
     // input itself.
     GameInput input_value = {0};
-    GameMapInput(platform_input, &input_value);
+    MapPlatformToGameInput(platform_input, &input_value);
     GameInput* input = &input_value;
+
+    gstate->running = !input->controllers[0].action_quit.down;
 
     // WIP: delta time snapping.
     // f64 target_dt = 1.0 / 60.0;

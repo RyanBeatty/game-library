@@ -394,9 +394,7 @@ typedef struct {
 
 #define GetController(input, idx) (&(input)->controllers[(idx)])
 
-void GameMapInput(PlatformInput* platform_input, GameInput* game_input);
-
-bool GameShouldQuit(GameInput* game_input);
+bool GameShouldQuit(void);
 
 void GameInit();
 

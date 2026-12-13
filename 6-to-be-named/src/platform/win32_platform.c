@@ -927,10 +927,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         Win32PollInput(w32state);
 
-        GameInput input = {0};
-        GameMapInput(&w32state->cur_input->input, &input);
-
-        if (GameShouldQuit(&input)) {
+        if (GameShouldQuit()) {
             PostQuitMessage(0);
         }
 
