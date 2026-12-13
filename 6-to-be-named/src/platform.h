@@ -7,7 +7,9 @@
 // Anything that both the platform and game layers need to "see" goes in this file
 
 /*
-    BELOW ARE PORTIONS OF THE INTERFACE THE PLATFORM LAYER NEEDS TO IMPLEMENT
+***************************************************************************************************************************
+BELOW ARE PORTIONS OF THE INTERFACE THE PLATFORM LAYER NEEDS TO IMPLEMENT
+***************************************************************************************************************************
 */
 
 typedef enum {
@@ -273,7 +275,9 @@ void PlatformStopSound(SoundId);
 ByteBuffer PlatformReadFileBytes(Arena* perm, const char* filename);
 
 /*
+***************************************************************************************************************************
 BELOW IS PORTIONS OF THE INTERFACE THE GAME LAYER NEEDS TO IMPLEMENT
+***************************************************************************************************************************
 */
 
 typedef struct {
