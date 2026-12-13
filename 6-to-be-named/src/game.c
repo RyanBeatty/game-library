@@ -2373,7 +2373,7 @@ static RenderTarget GetScreenRenderTarget() { return GetRenderState()->screen_ta
 // This will intialize an offscreen (game target) and a screen target. They should both be the same dimensions
 // The game can upscale by rendering internally at smaller world units but to the larger offscreen buffer
 // which will naturally upscale during rasterization.
-static void RenderStateInit(Arena* perm, Vec2 screen_dims) {
+static void RenderStateInit(Arena* perm, iVec2 screen_dims) {
     RenderState* rstate = &RSTATE;
 
     memset(rstate, 0, sizeof(RenderTarget));
@@ -2390,7 +2390,7 @@ static void RenderStateInit(Arena* perm, Vec2 screen_dims) {
 }
 
 // Reset render state and allow accumulation of shader passes.
-static void BeginRender(f32 dt, Vec2 screen_dims) {
+static void BeginRender(f32 dt, iVec2 screen_dims) {
     RenderState* rstate = &RSTATE;
     rstate->passidx = PASSNULL;
     rstate->passlen = 0;
@@ -4677,7 +4677,7 @@ typedef struct GameState {
     // TODO: We might want to somehow keep screenw/h and this inline. Or just make sure we letterbox or something
     i32 render_to_screen_scale;
     // The actual screen size dimenions. This should be provided by the platform layer on each tick.
-    Vec2 screen_dims;
+    iVec2 screen_dims;
 
     bool debug_ever;
 
@@ -5487,7 +5487,8 @@ void GameInit() {
     gstate->target_fps = 60;
     gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
 
-    Vec2 screen_dims = Vec2Scale(gstate->render_dims, gstate->render_to_screen_scale);
+    iVec2 screen_dims = iVec2Lit(gstate->render_dims.x * gstate->render_to_screen_scale,
+                                 gstate->render_dims.y * gstate->render_to_screen_scale);
     PlatformInit(screen_dims.x, screen_dims.y, gstate->target_fps);
 
     isize sound_cap = GB(2);
@@ -5588,7 +5589,8 @@ bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
 
     gstate->timer += dt;
 
-    gstate->screen_dims = Vec2Scale(gstate->render_dims, gstate->render_to_screen_scale);
+    gstate->screen_dims = iVec2Lit(gstate->render_dims.x * gstate->render_to_screen_scale,
+                                   gstate->render_dims.y * gstate->render_to_screen_scale);
 
     // Important this happens before the scene tick as we set init=false here and need to make sure the first
     // tick of the scene is with init=false.

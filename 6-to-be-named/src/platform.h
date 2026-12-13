@@ -227,6 +227,9 @@ typedef struct {
 #define MAX_CONTROLLERS 5
 
 typedef struct {
+    // The actual dimensions of the screen.
+    iVec2 screen_dims;
+
     PlatformControllerState controllers[MAX_CONTROLLERS];
 } PlatformInput;
 

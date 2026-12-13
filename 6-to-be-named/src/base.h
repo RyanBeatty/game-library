@@ -419,6 +419,13 @@ LCORE f32 f32lerp(f32 s, f32 e, f32 t) { return ((1.0f - t) * s) + (t * e); }
 #define i32abs(x) (abs(x))
 
 typedef struct {
+    i32 x;
+    i32 y;
+} iVec2;
+
+#define iVec2Lit(a, b) ((iVec2){.x = (a), .y = (b)})
+
+typedef struct {
     union {
         struct {
             f32 x;

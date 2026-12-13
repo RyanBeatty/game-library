@@ -786,6 +786,8 @@ static void Win32PollInput(Win32State* w32state) {
         }
     }
 
+    cur_input->input.screen_dims = iVec2Lit(Win32ScreenWidth(), Win32ScreenHeight());
+
     // // Poll Controller input.
     // // https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput
     // // https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_state
