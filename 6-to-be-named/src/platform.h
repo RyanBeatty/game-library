@@ -231,8 +231,13 @@ typedef struct {
 } PlatformInput;
 
 // TODO: Do we really need this? maybe can remove.
-u32 PlatformScreenWidth();
-u32 PlatformScreenHeight();
+#define PlatformScreendWidthDef(name) u32(name)(void)
+PlatformScreendWidthDef(PlatformScreenWidth);
+typedef PlatformScreendWidthDef(PlatformScreenWidthFunc);
+
+#define PlatformScreendHeightDef(name) u32(name)(void)
+PlatformScreendHeightDef(PlatformScreenHeight);
+typedef PlatformScreendHeightDef(PlatformScreenHeightFunc);
 
 #define PlatformInitDef(name) void(name)(u32 width, u32 height, u32 target_fps)
 LCORE PlatformInitDef(PlatformInit);
@@ -299,8 +304,11 @@ PlatformReadFileBytesDef(PlatformReadFileBytes);
 typedef PlatformReadFileBytesDef(PlatformReadFileBytesFunc);
 
 typedef struct {
+    // General
     PlatformLogFunc* log;
     PlatformInitFunc* init;
+    PlatformScreenWidthFunc* screen_width;
+    PlatformScreenHeightFunc* screen_height;
 
     // Audio
     PlatformInitAudioFunc* init_audio;
