@@ -261,26 +261,57 @@ static const SoundParams SOUND_PARAMS_ZERO = {.flags = 0, .limit = 0, .pitch = 1
 
 #define SoundParamsZero() SOUND_PARAMS_ZERO
 
-void PlatformInitAudio(byte* buffer, isize cap);
-void PlatformClearSounds();
+#define PlatformInitAudioDef(name) void(name)(byte * buffer, isize cap)
+PlatformInitAudioDef(PlatformInitAudio);
+typedef PlatformInitAudioDef(PlatformInitAudioFunc);
+
+#define PlatformClearSoundsDef(name) void(name)(void)
+PlatformClearSoundsDef(PlatformClearSounds);
+typedef PlatformClearSoundsDef(PlatformClearSoundsFunc);
+
 // Can load canonical wav files: http://soundfile.sapp.org/doc/WaveFormat/
-SoundId PlatformLoadSound(const char* filename);
+#define PlatformLoadSoundDef(name) SoundId(name)(const char* filename)
+PlatformLoadSoundDef(PlatformLoadSound);
+typedef PlatformLoadSoundDef(PlatformLoadSoundFunc);
+
 // limit = 0, means no limit
-void PlatformPlaySoundPro(SoundId id, SoundParams params);
+#define PlatformPlaySoundProDef(name) void(name)(SoundId id, SoundParams params)
+PlatformPlaySoundProDef(PlatformPlaySoundPro);
+typedef PlatformPlaySoundProDef(PlatformPlaySoundProFunc);
+
+// Skipped because body fully defined in header.
 static void PlatformPlaySound(SoundId id, SoundFlag flags) {
     PlatformPlaySoundPro(id, (SoundParams){.flags = flags, .limit = 0, .pitch = 1.0f});
 }
 
-u32 PlatformSoundCountPlaying(SoundId id);
-void PlatformStopSound(SoundId);
+#define PlatformSoundCountPlayingDef(name) u32(name)(SoundId id)
+PlatformSoundCountPlayingDef(PlatformSoundCountPlaying);
+typedef PlatformSoundCountPlayingDef(PlatformSoundCountPlayingFunc);
+
+#define PlatformStopSoundDef(name) void(name)(SoundId id)
+PlatformStopSoundDef(PlatformStopSound);
+typedef PlatformStopSoundDef(PlatformStopSoundFunc);
 
 // Read all contents of :filename: into a byte buffer allocated on :perm:. The buffer
 // will have length and capacity equal to the lenght of the file (no null terminator at end).
-ByteBuffer PlatformReadFileBytes(Arena* perm, const char* filename);
+#define PlatformReadFileBytesDef(name) ByteBuffer(name)(Arena * perm, const char* filename)
+PlatformReadFileBytesDef(PlatformReadFileBytes);
+typedef PlatformReadFileBytesDef(PlatformReadFileBytesFunc);
 
 typedef struct {
     PlatformLogFunc* log;
     PlatformInitFunc* init;
+
+    // Audio
+    PlatformInitAudioFunc* init_audio;
+    PlatformClearSoundsFunc* clear_sounds;
+    PlatformLoadSoundFunc* load_sound;
+    PlatformPlaySoundProFunc* play_sound_pro;
+    PlatformSoundCountPlayingFunc* sound_count_playing;
+    PlatformStopSoundFunc* stop_sound;
+
+    // File I/O
+    PlatformReadFileBytesFunc* read_file_bytes;
 } PlatformApi;
 
 /*
