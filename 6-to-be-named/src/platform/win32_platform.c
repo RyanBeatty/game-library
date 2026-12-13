@@ -881,6 +881,24 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     w32state->hinstance = hInstance;
     w32state->n_cmd_show = nCmdShow;
 
+    PlatformApi platform = {
+        .Log = PlatformLog,
+        .Init = PlatformInit,
+        .ScreenWidth = PlatformScreenWidth,
+        .ScreenHeight = PlatformScreenHeight,
+
+        // Audio
+        .InitAudio = PlatformInitAudio,
+        .ClearSounds = PlatformClearSounds,
+        .LoadSound = PlatformLoadSound,
+        .PlaySoundPro = PlatformPlaySoundPro,
+        .SoundCountPlaying = PlatformSoundCountPlaying,
+        .StopSound = PlatformStopSound,
+
+        // File I/O
+        .ReadFileBytes = PlatformReadFileBytes,
+    };
+
     GameInit();
 
     LARGE_INTEGER ticks_per_sec = {0};

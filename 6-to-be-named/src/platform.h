@@ -305,21 +305,21 @@ typedef PlatformReadFileBytesDef(PlatformReadFileBytesFunc);
 
 typedef struct {
     // General
-    PlatformLogFunc* log;
-    PlatformInitFunc* init;
-    PlatformScreenWidthFunc* screen_width;
-    PlatformScreenHeightFunc* screen_height;
+    PlatformLogFunc* Log;
+    PlatformInitFunc* Init;
+    PlatformScreenWidthFunc* ScreenWidth;
+    PlatformScreenHeightFunc* ScreenHeight;
 
     // Audio
-    PlatformInitAudioFunc* init_audio;
-    PlatformClearSoundsFunc* clear_sounds;
-    PlatformLoadSoundFunc* load_sound;
-    PlatformPlaySoundProFunc* play_sound_pro;
-    PlatformSoundCountPlayingFunc* sound_count_playing;
-    PlatformStopSoundFunc* stop_sound;
+    PlatformInitAudioFunc* InitAudio;
+    PlatformClearSoundsFunc* ClearSounds;
+    PlatformLoadSoundFunc* LoadSound;
+    PlatformPlaySoundProFunc* PlaySoundPro;
+    PlatformSoundCountPlayingFunc* SoundCountPlaying;
+    PlatformStopSoundFunc* StopSound;
 
     // File I/O
-    PlatformReadFileBytesFunc* read_file_bytes;
+    PlatformReadFileBytesFunc* ReadFileBytes;
 } PlatformApi;
 
 /*
