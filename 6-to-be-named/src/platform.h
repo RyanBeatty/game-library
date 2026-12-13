@@ -330,6 +330,9 @@ BELOW IS PORTIONS OF THE INTERFACE THE GAME LAYER NEEDS TO IMPLEMENT
 
 typedef struct {
     PlatformApi platform;
+
+    byte* game_memory;
+    isize game_memory_size;
 } GameMemory;
 
 typedef struct {
