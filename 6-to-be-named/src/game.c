@@ -2373,24 +2373,24 @@ static RenderTarget GetScreenRenderTarget() { return GetRenderState()->screen_ta
 // This will intialize an offscreen (game target) and a screen target. They should both be the same dimensions
 // The game can upscale by rendering internally at smaller world units but to the larger offscreen buffer
 // which will naturally upscale during rasterization.
-static void RenderStateInit(Arena* perm) {
+static void RenderStateInit(Arena* perm, Vec2 screen_dims) {
     RenderState* rstate = &RSTATE;
 
     memset(rstate, 0, sizeof(RenderTarget));
-    rstate->game_target = CreateRenderTarget(PlatformScreenWidth(), PlatformScreenHeight());
+    rstate->game_target = CreateRenderTarget(screen_dims.x, screen_dims.y);
 
     // A little hacky since we don't specify the texture, but good enough for now.
     rstate->screen_target = (RenderTarget){
         .fbid = 0,
-        .width = PlatformScreenWidth(),
-        .height = PlatformScreenHeight(),
+        .width = screen_dims.x,
+        .height = screen_dims.y,
     };
 
     InitArr(&rstate->cmds, perm, DrawCmd, 1000);
 }
 
 // Reset render state and allow accumulation of shader passes.
-static void BeginRender(f32 dt) {
+static void BeginRender(f32 dt, Vec2 screen_dims) {
     RenderState* rstate = &RSTATE;
     rstate->passidx = PASSNULL;
     rstate->passlen = 0;
@@ -2399,8 +2399,8 @@ static void BeginRender(f32 dt) {
     rstate->timer += dt;
     ++rstate->nframe;
 
-    rstate->screen_target.width = PlatformScreenWidth();
-    rstate->screen_target.height = PlatformScreenHeight();
+    rstate->screen_target.width = screen_dims.x;
+    rstate->screen_target.height = screen_dims.y;
 }
 
 static RenderPassLoadAction DefaultLoadAction() {
@@ -2476,7 +2476,7 @@ static void EndRender() {
     ArrClear(&rstate->cmds);
 }
 
-#define Render(dt) Scoped(BeginRender(dt), EndRender())
+#define Render(dt, screen_dims) Scoped(BeginRender(dt, screen_dims), EndRender())
 
 LCORE void DrawLSphere(Vec3 center, f32 radius, Vec4 color) {
     DrawCmd* cmd = AddDrawMeshCmd();
@@ -5304,7 +5304,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
     }
 
     if (gstate->render) {
-        Render(dt) {
+        Render(dt, gstate->screen_dims) {
             // Entities/Game World
             {
                 RenderPassLoadAction load_action = DefaultLoadAction();
@@ -5499,7 +5499,7 @@ void GameInit() {
 
     {
         Arena render_state_arena = NewSubArena(&gstate->perm, MB(1));
-        RenderStateInit(&render_state_arena);
+        RenderStateInit(&render_state_arena, screen_dims);
         Arena render_data_arena = NewSubArena(&gstate->perm, MB(10));
         RenderDataInit(&render_data_arena);
     }
