@@ -329,6 +329,10 @@ BELOW IS PORTIONS OF THE INTERFACE THE GAME LAYER NEEDS TO IMPLEMENT
 */
 
 typedef struct {
+    PlatformApi platform;
+} GameMemory;
+
+typedef struct {
     bool down;
     // True if button ended up this frame and was down the last frame.
     // TODO: I'm not sure I can rely on this or if this is a good idea. Basically since we have decoupled the game
@@ -403,7 +407,7 @@ bool GameShouldQuit(GameInput* game_input);
 
 void GameInit();
 
-void GameTick(f64 dt, GameInput* input);
+void GameTick(GameMemory* memory, GameInput* input, f64 dt);
 
 Vec2 GameScreenToWorld2D(Vec2 pos_screen);
 

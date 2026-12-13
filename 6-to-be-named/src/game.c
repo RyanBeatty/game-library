@@ -5564,7 +5564,7 @@ void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
 
 bool GameShouldQuit(GameInput* input) { return input->controllers[0].action_quit.down; }
 
-void GameTick(f64 dt, GameInput* input) {
+void GameTick(GameMemory* memory, GameInput* input, f64 dt) {
     GameState* gstate = &GState;
 
     // WIP: delta time snapping.

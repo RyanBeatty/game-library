@@ -899,6 +899,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         .ReadFileBytes = PlatformReadFileBytes,
     };
 
+    GameMemory memory = {.platform = platform};
+
     GameInit();
 
     LARGE_INTEGER ticks_per_sec = {0};
@@ -932,7 +934,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ticks_last = ticks;
 
         {
-            GameTick(dt, &input);
+            GameTick(&memory, &input, dt);
 
             // LARGE_INTEGER swap_buffers_tick = {0};
             // QueryPerformanceCounter(&swap_buffers_tick);
