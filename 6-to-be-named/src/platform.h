@@ -4,6 +4,11 @@
 #endif
 
 #pragma once
+// Anything that both the platform and game layers need to "see" goes in this file
+
+/*
+    BELOW ARE PORTIONS OF THE INTERFACE THE PLATFORM LAYER NEEDS TO IMPLEMENT
+*/
 
 typedef enum {
     LLOG_NONE = 0,
@@ -267,6 +272,10 @@ void PlatformStopSound(SoundId);
 // will have length and capacity equal to the lenght of the file (no null terminator at end).
 ByteBuffer PlatformReadFileBytes(Arena* perm, const char* filename);
 
+/*
+BELOW IS PORTIONS OF THE INTERFACE THE GAME LAYER NEEDS TO IMPLEMENT
+*/
+
 typedef struct {
     bool down;
     // True if button ended up this frame and was down the last frame.
@@ -339,3 +348,11 @@ typedef struct {
 void GameMapInput(PlatformInput* platform_input, GameInput* game_input);
 
 bool GameShouldQuit(GameInput* game_input);
+
+void GameInit();
+
+void GameTick(f64 dt, GameInput* input);
+
+Vec2 GameScreenToWorld2D(Vec2 pos_screen);
+
+LCORE i32 GameGetUpdateTicksThisFrame();
