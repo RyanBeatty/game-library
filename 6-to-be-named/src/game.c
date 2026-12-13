@@ -5566,8 +5566,14 @@ void GameMapInput(PlatformInput* platform_input, GameInput* game_input) {
 
 bool GameShouldQuit(GameInput* input) { return input->controllers[0].action_quit.down; }
 
-void GameTick(GameMemory* memory, GameInput* input, f64 dt) {
+void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     GameState* gstate = &GState;
+
+    // Back hacky but thinks makes the most sense to have the game take the raw input and map it to the game semantic
+    // input itself.
+    GameInput input_value = {0};
+    GameMapInput(platform_input, &input_value);
+    GameInput* input = &input_value;
 
     // WIP: delta time snapping.
     // f64 target_dt = 1.0 / 60.0;

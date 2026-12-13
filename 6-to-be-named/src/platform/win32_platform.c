@@ -940,7 +940,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ticks_last = ticks;
 
         {
-            GameTick(&memory, &input, dt);
+            GameTick(&memory, &w32state->cur_input->input, dt);
 
             // LARGE_INTEGER swap_buffers_tick = {0};
             // QueryPerformanceCounter(&swap_buffers_tick);

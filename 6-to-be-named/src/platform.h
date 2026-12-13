@@ -400,7 +400,7 @@ bool GameShouldQuit(GameInput* game_input);
 
 void GameInit();
 
-void GameTick(GameMemory* memory, GameInput* input, f64 dt);
+void GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt);
 
 Vec2 GameScreenToWorld2D(Vec2 pos_screen);
 
