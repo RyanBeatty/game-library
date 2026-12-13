@@ -230,15 +230,6 @@ typedef struct {
     PlatformControllerState controllers[MAX_CONTROLLERS];
 } PlatformInput;
 
-// TODO: Do we really need this? maybe can remove.
-#define PlatformScreendWidthDef(name) u32(name)(void)
-PlatformScreendWidthDef(PlatformScreenWidth);
-typedef PlatformScreendWidthDef(PlatformScreenWidthFunc);
-
-#define PlatformScreendHeightDef(name) u32(name)(void)
-PlatformScreendHeightDef(PlatformScreenHeight);
-typedef PlatformScreendHeightDef(PlatformScreenHeightFunc);
-
 #define PlatformInitDef(name) void(name)(u32 width, u32 height, u32 target_fps)
 LCORE PlatformInitDef(PlatformInit);
 typedef PlatformInitDef(PlatformInitFunc);
@@ -307,8 +298,6 @@ typedef struct {
     // General
     PlatformLogFunc* Log;
     PlatformInitFunc* Init;
-    PlatformScreenWidthFunc* ScreenWidth;
-    PlatformScreenHeightFunc* ScreenHeight;
 
     // Audio
     PlatformInitAudioFunc* InitAudio;

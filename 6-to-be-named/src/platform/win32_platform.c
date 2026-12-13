@@ -650,11 +650,11 @@ LCORE void PlatformLog(LogLevel level, const char* fmt, ...) {
 }
 
 // TODO: Do we really need this? maybe can remove.
-u32 PlatformScreenWidth() {
+u32 Win32ScreenWidth() {
     Win32State* w32state = GetWin32State();
     return (u32)(w32state->client_rect.right - w32state->client_rect.left);
 }
-u32 PlatformScreenHeight() {
+u32 Win32ScreenHeight() {
     Win32State* w32state = GetWin32State();
     return (u32)(w32state->client_rect.bottom - w32state->client_rect.top);
 }
@@ -763,8 +763,7 @@ static void Win32PollInput(Win32State* w32state) {
             // Windows gives us mouse position in screen space where origin is in top left. We need to map it to
             // bottom left.
             Vec2 pos_screen = pos_screen_win32;
-            f32 viewport_height =
-                PlatformScreenHeight();  // This is NOT the viewport height, but just use this for now.
+            f32 viewport_height = Win32ScreenHeight();  // This is NOT the viewport height, but just use this for now.
             pos_screen.y = viewport_height - pos_screen.y;
             cur_input->input.controllers[0].cursor_pos_screen = pos_screen;
             // PlatformLog(LLOG_INFO, "Mouse Win32(%f, %f) | Game(%f, %f)", pos_screen_win32.x, pos_screen_win32.y,
@@ -884,8 +883,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     PlatformApi platform = {
         .Log = PlatformLog,
         .Init = PlatformInit,
-        .ScreenWidth = PlatformScreenWidth,
-        .ScreenHeight = PlatformScreenHeight,
 
         // Audio
         .InitAudio = PlatformInitAudio,
