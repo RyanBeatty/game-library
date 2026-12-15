@@ -5512,7 +5512,7 @@ static void GameInit2(GameMemory* memory) {
     // Assert(FD != -1);
 }
 
-void GameInit(GameMemory* memory) {
+void GameInit(GameMemory* memory, iVec2 screen_dims) {
     GameState* gstate = &GState;
     TestL();
 
@@ -5529,8 +5529,6 @@ void GameInit(GameMemory* memory) {
     gstate->target_fps = 60;
     gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
 
-    iVec2 screen_dims = iVec2Lit(gstate->render_dims.x * gstate->render_to_screen_scale,
-                                 gstate->render_dims.y * gstate->render_to_screen_scale);
     PlatformInit(gstate->target_fps);
 
     InitFonts(gstate->render_to_screen_scale);
