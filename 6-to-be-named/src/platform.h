@@ -324,8 +324,7 @@ typedef struct {
     PlatformApi platform;
 
     bool game_is_initialized;
-    byte* game_memory;
-    isize game_memory_size;
+    Arena game_memory;
 } GameMemory;
 
 typedef struct {

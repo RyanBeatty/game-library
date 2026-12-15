@@ -6,12 +6,6 @@
 
 void __attribute__((noinline)) breakpoint() {}
 
-byte* PlatformAllocate(isize cap) {
-    byte* buffer = (byte*)malloc(cap * sizeof(byte));
-    Assert(buffer != NULL);
-    return buffer;
-}
-
 void* ArenaAlloc(Arena* a, isize count, isize size, isize alignment) {
     isize padding = -(uptr)a->beg & (alignment - 1);
     isize nbytes = count * size;

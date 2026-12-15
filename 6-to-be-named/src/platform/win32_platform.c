@@ -902,12 +902,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     // GameMemory init
     GameMemory memory = {.platform = platform};
     {
-        memory.game_memory_size = GB(8);
-        memory.game_memory = VirtualAlloc(NULL, memory.game_memory_size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-        if (memory.game_memory == NULL) {
+        isize game_memory_size = GB(8);
+        byte* game_memory = VirtualAlloc(NULL, game_memory_size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        if (game_memory == NULL) {
             PlatformLog(LLOG_ERROR, "Failed to allocate platform memory!");
             return 1;
         }
+
+        isize cap = GB(4);
+        memory.game_memory = NewArena(game_memory, cap);
     }
 
     GameInit(&memory);

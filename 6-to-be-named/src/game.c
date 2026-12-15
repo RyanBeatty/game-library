@@ -5519,9 +5519,7 @@ void GameInit(GameMemory* memory) {
     memset(gstate, 0, sizeof(GameState));
 
     // Initialize dyanmic memory pool.
-    isize cap = GB(4);
-    byte* buffer = PlatformAllocate(cap);
-    gstate->perm = NewArena(buffer, cap);
+    gstate->perm = memory->game_memory;
     byte* temp_buffer = New(&gstate->perm, GB(1), byte);
     gstate->temp = NewArena(temp_buffer, GB(1));
 

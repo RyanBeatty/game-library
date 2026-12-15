@@ -75,8 +75,6 @@ void __attribute__((noinline)) breakpoint();
 ////////////////////////////////////////////////////////////
 // S:Memory
 
-byte* PlatformAllocate(isize cap);
-
 typedef struct {
     // TODO: I might want to include a stable pointer to the start if I ever want to free() arenas.
     byte* beg;
