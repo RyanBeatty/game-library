@@ -914,7 +914,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     }
 
     // Platform init
+    i32 target_fps = 60;
     {
+        PlatformInit(target_fps);
+
         isize sound_cap = GB(2);
         byte* sound_buffer = New(&memory.game_memory, sound_cap, byte);
 
@@ -922,7 +925,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     }
 
     // TODO: Screen dims should come from client_rect after we move PlatformInit out of GameInit
-    GameInit(&memory, iVec2Lit(640 * 3, 360 * 3), 60);
+    GameInit(&memory, iVec2Lit(640 * 3, 360 * 3), target_fps);
 
     LARGE_INTEGER ticks_per_sec = {0};
     QueryPerformanceFrequency(&ticks_per_sec);

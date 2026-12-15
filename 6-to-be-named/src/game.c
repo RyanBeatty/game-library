@@ -5536,8 +5536,6 @@ void GameInit(GameMemory* memory, iVec2 screen_dims, i32 target_fps) {
     gstate->target_fps = target_fps;
     gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
 
-    PlatformInit(gstate->target_fps);
-
     InitFonts(gstate->render_to_screen_scale);
     ParticleSystemInit(&gstate->perm);
 
