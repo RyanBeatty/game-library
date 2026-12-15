@@ -3673,7 +3673,7 @@ static void LoadSounds() {
     INIT = true;
     SOUNDS[SOUND_NONE] = 0;
 
-#define SOUNDX(tag, filename) SOUNDS[SOUND_##tag] = PlatformLoadSound(filename);
+#define SOUNDX(tag, filename) SOUNDS[SOUND_##tag] = PLATFORM.LoadSound(filename);
     SOUND_LIST
 #undef SOUNDX
 }
