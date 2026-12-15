@@ -5512,7 +5512,7 @@ static void GameInit2(GameMemory* memory) {
     // Assert(FD != -1);
 }
 
-void GameInit() {
+void GameInit(GameMemory* memory) {
     GameState* gstate = &GState;
     TestL();
 

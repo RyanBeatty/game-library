@@ -397,7 +397,7 @@ typedef struct {
 
 #define GetController(input, idx) (&(input)->controllers[(idx)])
 
-void GameInit();
+void GameInit(GameMemory* memory);
 
 bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt);
 
