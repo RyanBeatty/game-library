@@ -4977,7 +4977,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                     }
                     case GP_GAME_OVER: {
                         HIGH_SCORE = i32max(HIGH_SCORE, SCORE);
-                        PlatformPlaySound(GetSound(SOUND_LOSE_GAME), 0);
+                        PLATFORM.PlaySound(GetSound(SOUND_LOSE_GAME), 0);
                         break;
                     }
                     case GP_PLAYING: {
@@ -5064,7 +5064,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                     number->lifetime = 1.0f;
                                     number->value = score_inc;
 
-                                    PlatformPlaySound(GetSound(SOUND_HOOKED), 0);
+                                    PLATFORM.PlaySound(GetSound(SOUND_HOOKED), 0);
                                 } else {
                                     HOOK_CANDIDATE = hook_candidate->id;
                                 }
@@ -5104,7 +5104,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                             if (launched) {
                                 PLAYER.hook_id = Hook_NULLID;
                                 PLAYER_Y_MOVEMENT = 0.0f;
-                                PlatformPlaySound(GetSound(SOUND_LAUNCH), 0);
+                                PLATFORM.PlaySound(GetSound(SOUND_LAUNCH), 0);
                             }
 
                             {
@@ -5123,7 +5123,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 if (collides) {
                                     PLAYER.pos = POS_PREV;
                                     PLAYER.v.x *= -0.8;
-                                    PlatformPlaySound(GetSound(SOUND_BUMP), 0);
+                                    PLATFORM.PlaySound(GetSound(SOUND_BUMP), 0);
                                 }
                             }
 
@@ -5259,7 +5259,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
             case GP_START_SCREEN: {
                 if (controller->action_down.pressed) {
                     gstate->phase_to_be = GP_NEW_GAME;
-                    // PlatformPlaySound(GetSound(SOUND_UI_BUTTON_CLICK), 0);
+                    // PLATFORM.PlaySound(GetSound(SOUND_UI_BUTTON_CLICK), 0);
                 }
                 break;
             }

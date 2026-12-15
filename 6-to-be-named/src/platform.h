@@ -279,10 +279,11 @@ typedef PlatformLoadSoundDef(PlatformLoadSoundFunc);
 PlatformPlaySoundProDef(PlatformPlaySoundPro);
 typedef PlatformPlaySoundProDef(PlatformPlaySoundProFunc);
 
-// Skipped because body fully defined in header.
-static void PlatformPlaySound(SoundId id, SoundFlag flags) {
+#define PlatformPlaySoundDef(name) void(name)(SoundId id, SoundFlag flags)
+PlatformPlaySoundDef(PlatformPlaySound) {
     PlatformPlaySoundPro(id, (SoundParams){.flags = flags, .limit = 0, .pitch = 1.0f});
 }
+typedef PlatformPlaySoundDef(PlatformPlaySoundFunc);
 
 #define PlatformSoundCountPlayingDef(name) u32(name)(SoundId id)
 PlatformSoundCountPlayingDef(PlatformSoundCountPlaying);
@@ -308,6 +309,7 @@ typedef struct {
     PlatformClearSoundsFunc* ClearSounds;
     PlatformLoadSoundFunc* LoadSound;
     PlatformPlaySoundProFunc* PlaySoundPro;
+    PlatformPlaySoundFunc* PlaySound;
     PlatformSoundCountPlayingFunc* SoundCountPlaying;
     PlatformStopSoundFunc* StopSound;
 

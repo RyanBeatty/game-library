@@ -878,6 +878,9 @@ static void Win32PollInput(Win32State* w32state) {
     // }
 }
 
+// Hacky. internet suggests using WIN32_LEAN_AND_MEAN but that didn't work
+#undef PlaySound
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
     Win32State* w32state = GetWin32State();
     w32state->hinstance = hInstance;
@@ -892,6 +895,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         .ClearSounds = PlatformClearSounds,
         .LoadSound = PlatformLoadSound,
         .PlaySoundPro = PlatformPlaySoundPro,
+        .PlaySound = PlatformPlaySound,
         .SoundCountPlaying = PlatformSoundCountPlaying,
         .StopSound = PlatformStopSound,
 
