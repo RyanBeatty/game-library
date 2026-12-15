@@ -5467,11 +5467,90 @@ static void TestL();
 // static i32 FD;
 
 static void GameInit2(GameMemory* memory) {
+    // GameState* gstate = &GState;
+
+    // Assert(!memory->game_is_initialized);
+    // memory->game_is_initialized = true;
+    // XorShift64Seed(20250920);
+
+    // LoadSounds();
+
+    // {
+    //     // glEnable(GL_DEPTH_TEST);
+
+    //     // Allow blending to support drawing textures with transparency.
+    //     glEnable(GL_BLEND);
+    //     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    // }
+
+    // // Register scenes.
+    // {
+    //     u32 idx = 0;
+    //     gstate->scenefuncs[SCENE_MAIN] = SceneMainTick;
+    //     Assert(SCENE_COUNT < MAX_SCENES);
+    //     gstate->scenefuncssize = idx;
+    // }
+    // GameStateLoadScene(gstate, SCENE_MAIN);
+
+    // // Camera and proj init
+    // {
+    //     gstate->camera.up = Vec3Lit(0.0f, 1.0f, 0.0f);
+    //     gstate->camera.eye = Vec3Lit(0.0f, 0.0f, 10.0f);
+
+    //     // The projection that the game should render to. Maps logical world units onto the edges of the viewport
+    //     (which
+    //     // will upscale naturally to the size of the viewport)
+    //     {
+    //         Vec2 half_render_dims = Vec2Scale(gstate->render_dims, 0.5f);
+    //         gstate->world_proj = Mat4Ortho(-half_render_dims.x, half_render_dims.x, -half_render_dims.y,
+    //                                        half_render_dims.y, -100.0f, 100.0f);
+    //     }
+    // }
+
+    // UIStateInit(&gstate->perm);
+
+    // // FD = open("frame_updates.tx", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    // // Assert(FD != -1);
+}
+
+static i32 ComputeRenderToScreenScale(Vec2 render_dims, iVec2 screen_dims) {
+    i32 width_scale = screen_dims.x / render_dims.x;
+    i32 height_scale = screen_dims.y / render_dims.y;
+    Assert(width_scale == height_scale);
+    return width_scale;
+}
+
+void GameInit(GameMemory* memory, iVec2 screen_dims, i32 target_fps) {
     GameState* gstate = &GState;
+    TestL();
+
+    memset(gstate, 0, sizeof(GameState));
 
     Assert(!memory->game_is_initialized);
     memory->game_is_initialized = true;
+
     XorShift64Seed(20250920);
+
+    // Initialize dyanmic memory pool.
+    gstate->perm = memory->game_memory;
+    byte* temp_buffer = New(&gstate->perm, GB(1), byte);
+    gstate->temp = NewArena(temp_buffer, GB(1));
+
+    gstate->render_dims = Vec2Lit(640, 360);
+    gstate->render_to_screen_scale = ComputeRenderToScreenScale(gstate->render_dims, screen_dims);
+
+    gstate->target_fps = target_fps;
+    gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
+
+    InitFonts(gstate->render_to_screen_scale);
+    ParticleSystemInit(&gstate->perm);
+
+    {
+        Arena render_state_arena = NewSubArena(&gstate->perm, MB(1));
+        RenderStateInit(&render_state_arena, screen_dims);
+        Arena render_data_arena = NewSubArena(&gstate->perm, MB(10));
+        RenderDataInit(&render_data_arena);
+    }
 
     LoadSounds();
 
@@ -5510,41 +5589,6 @@ static void GameInit2(GameMemory* memory) {
 
     // FD = open("frame_updates.tx", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     // Assert(FD != -1);
-}
-
-static i32 ComputeRenderToScreenScale(Vec2 render_dims, iVec2 screen_dims) {
-    i32 width_scale = screen_dims.x / render_dims.x;
-    i32 height_scale = screen_dims.y / render_dims.y;
-    Assert(width_scale == height_scale);
-    return width_scale;
-}
-
-void GameInit(GameMemory* memory, iVec2 screen_dims, i32 target_fps) {
-    GameState* gstate = &GState;
-    TestL();
-
-    memset(gstate, 0, sizeof(GameState));
-
-    // Initialize dyanmic memory pool.
-    gstate->perm = memory->game_memory;
-    byte* temp_buffer = New(&gstate->perm, GB(1), byte);
-    gstate->temp = NewArena(temp_buffer, GB(1));
-
-    gstate->render_dims = Vec2Lit(640, 360);
-    gstate->render_to_screen_scale = ComputeRenderToScreenScale(gstate->render_dims, screen_dims);
-
-    gstate->target_fps = target_fps;
-    gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
-
-    InitFonts(gstate->render_to_screen_scale);
-    ParticleSystemInit(&gstate->perm);
-
-    {
-        Arena render_state_arena = NewSubArena(&gstate->perm, MB(1));
-        RenderStateInit(&render_state_arena, screen_dims);
-        Arena render_data_arena = NewSubArena(&gstate->perm, MB(10));
-        RenderDataInit(&render_data_arena);
-    }
 }
 
 void MapPlatformToGameInput(PlatformInput* platform_input, GameInput* game_input) {
