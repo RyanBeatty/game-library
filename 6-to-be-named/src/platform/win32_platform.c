@@ -29,7 +29,7 @@ typedef struct {
     // rectangle of the drawable area of the window. this is different from the full window size.
     RECT client_rect;
 
-    f32 target_fps;
+    i32 target_fps;
 
     HINSTANCE hinstance;
     HDC dc;
@@ -788,6 +788,7 @@ static void Win32PollInput(Win32State* w32state) {
     }
 
     cur_input->input.screen_dims = iVec2Lit(Win32ScreenWidth(), Win32ScreenHeight());
+    cur_input->input.target_fps = w32state->target_fps;
 
     // // Poll Controller input.
     // // https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput
@@ -914,17 +915,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     }
 
     // Platform init
-    i32 target_fps = 60;
+    w32state->target_fps = 60;
     {
-        PlatformInit(target_fps);
+        PlatformInit(w32state->target_fps);
 
         isize sound_cap = GB(2);
         byte* sound_buffer = New(&memory.game_memory, sound_cap, byte);
 
         PlatformInitAudio(sound_buffer, sound_cap);
     }
-
-    GameInit(&memory, iVec2Lit(Win32ScreenWidth(), Win32ScreenHeight()), target_fps);
 
     LARGE_INTEGER ticks_per_sec = {0};
     QueryPerformanceFrequency(&ticks_per_sec);

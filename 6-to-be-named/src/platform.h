@@ -229,6 +229,7 @@ typedef struct {
 typedef struct {
     // The actual dimensions of the screen.
     iVec2 screen_dims;
+    i32 target_fps;
 
     PlatformControllerState controllers[MAX_CONTROLLERS];
 } PlatformInput;

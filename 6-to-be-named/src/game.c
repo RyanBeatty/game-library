@@ -5466,53 +5466,6 @@ static void TestL();
 
 // static i32 FD;
 
-static void GameInit2(GameMemory* memory) {
-    // GameState* gstate = &GState;
-
-    // Assert(!memory->game_is_initialized);
-    // memory->game_is_initialized = true;
-    // XorShift64Seed(20250920);
-
-    // LoadSounds();
-
-    // {
-    //     // glEnable(GL_DEPTH_TEST);
-
-    //     // Allow blending to support drawing textures with transparency.
-    //     glEnable(GL_BLEND);
-    //     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    // }
-
-    // // Register scenes.
-    // {
-    //     u32 idx = 0;
-    //     gstate->scenefuncs[SCENE_MAIN] = SceneMainTick;
-    //     Assert(SCENE_COUNT < MAX_SCENES);
-    //     gstate->scenefuncssize = idx;
-    // }
-    // GameStateLoadScene(gstate, SCENE_MAIN);
-
-    // // Camera and proj init
-    // {
-    //     gstate->camera.up = Vec3Lit(0.0f, 1.0f, 0.0f);
-    //     gstate->camera.eye = Vec3Lit(0.0f, 0.0f, 10.0f);
-
-    //     // The projection that the game should render to. Maps logical world units onto the edges of the viewport
-    //     (which
-    //     // will upscale naturally to the size of the viewport)
-    //     {
-    //         Vec2 half_render_dims = Vec2Scale(gstate->render_dims, 0.5f);
-    //         gstate->world_proj = Mat4Ortho(-half_render_dims.x, half_render_dims.x, -half_render_dims.y,
-    //                                        half_render_dims.y, -100.0f, 100.0f);
-    //     }
-    // }
-
-    // UIStateInit(&gstate->perm);
-
-    // // FD = open("frame_updates.tx", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    // // Assert(FD != -1);
-}
-
 static i32 ComputeRenderToScreenScale(Vec2 render_dims, iVec2 screen_dims) {
     i32 width_scale = screen_dims.x / render_dims.x;
     i32 height_scale = screen_dims.y / render_dims.y;
@@ -5624,7 +5577,7 @@ bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     bool running = !input->controllers[0].action_quit.down;
 
     if (!memory->game_is_initialized) {
-        GameInit2(memory);
+        GameInit(memory, platform_input->screen_dims, platform_input->target_fps);
     }
 
     gstate->screen_dims = platform_input->screen_dims;
