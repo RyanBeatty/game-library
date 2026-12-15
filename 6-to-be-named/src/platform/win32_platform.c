@@ -7,7 +7,6 @@
 
 #ifndef UNITY_BUILD
 #include "base.h"
-#include "game.h"
 #include "glad/glad.h"
 #include "platform.h"
 #endif

@@ -15,6 +15,8 @@
 #include "stb_truetype.h"
 #endif
 
+static PlatformApi PLATFORM;
+
 ////////////////////////////////////////////////////////////
 // s:unit
 
@@ -347,7 +349,7 @@ LCORE Sprite SpriteFromLTexture(LTexture tx, SpriteBoundingBox bbox) {
             break;
         }
         default: {
-            PlatformLog(LLOG_ERROR, "Unknown sprite bounding box %d", bbox);
+            PLATFORM.Log(LLOG_ERROR, "Unknown sprite bounding box %d", bbox);
             Assert(0);
         }
     }
@@ -737,13 +739,13 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
         if (Str8Eq(peeks, Str8Lit("#"))) {
             Str8ParserConsumeLine(&parser);
         } else if (Str8Eq(peeks, Str8Lit("mtllib"))) {
-            PlatformLog(LLOG_DEBUG, "Ignoring material line directive %.*s", (int)peeks.len, (char*)peeks.data);
+            PLATFORM.Log(LLOG_DEBUG, "Ignoring material line directive %.*s", (int)peeks.len, (char*)peeks.data);
             Str8ParserConsumeLine(&parser);
         } else if (Str8Eq(peeks, Str8Lit("o"))) {
             if (object_group_count > 1) {
-                PlatformLog(LLOG_FATAL,
-                            "Cannot support loading OBJ files with multiple object groupings. New object group: %.*s",
-                            (int)peeks.len, (char*)peeks.data);
+                PLATFORM.Log(LLOG_FATAL,
+                             "Cannot support loading OBJ files with multiple object groupings. New object group: %.*s",
+                             (int)peeks.len, (char*)peeks.data);
             }
             ++object_group_count;
 
@@ -756,8 +758,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.x = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse vertex coordinate x from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse vertex coordinate x from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             {
@@ -765,8 +767,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.y = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse vertex coordinate y from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse vertex coordinate y from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             {
@@ -774,8 +776,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.z = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse vertex coordinate z from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse vertex coordinate z from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             Str8ParserConsumeLine(&parser);
@@ -789,8 +791,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.x = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse vertex normal x from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse vertex normal x from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             {
@@ -798,8 +800,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.y = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse vertex normal y from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse vertex normal y from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             {
@@ -807,8 +809,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.z = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse vertex normal z from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse vertex normal z from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             Str8ParserConsumeLine(&parser);
@@ -822,8 +824,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.x = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse texture coordinate x from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse texture coordinate x from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             {
@@ -831,8 +833,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                 bool ok = false;
                 v.y = F32FromStr8(ftoken, &ok);
                 if (!ok) {
-                    PlatformLog(LLOG_FATAL, "Failed to parse texture coordinate y from string: %.*s", (int)ftoken.len,
-                                (char*)ftoken.data);
+                    PLATFORM.Log(LLOG_FATAL, "Failed to parse texture coordinate y from string: %.*s", (int)ftoken.len,
+                                 (char*)ftoken.data);
                 }
             }
             Str8ParserConsumeLine(&parser);
@@ -843,17 +845,17 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
             bool ok = false;
             i32 smoothing_option = I32FromStr8(itoken, &ok);
             if (!ok) {
-                PlatformLog(LLOG_FATAL, "Failed to parse smoothing option value from string: %.*s", (int)itoken.len,
-                            (char*)itoken.data);
+                PLATFORM.Log(LLOG_FATAL, "Failed to parse smoothing option value from string: %.*s", (int)itoken.len,
+                             (char*)itoken.data);
             }
 
             if (smoothing_option != 0) {
-                PlatformLog(LLOG_FATAL, "Smoothing option with a non value 0 not supported: %d", smoothing_option);
+                PLATFORM.Log(LLOG_FATAL, "Smoothing option with a non value 0 not supported: %d", smoothing_option);
             }
 
             Str8ParserConsumeLine(&parser);
         } else if (Str8Eq(peeks, Str8Lit("usemtl"))) {
-            PlatformLog(LLOG_DEBUG, "Ignoring usemtl line directive");
+            PLATFORM.Log(LLOG_DEBUG, "Ignoring usemtl line directive");
             Str8ParserConsumeLine(&parser);
         } else if (Str8Eq(peeks, Str8Lit("f"))) {
             OBJFace face = {0};
@@ -867,8 +869,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                     if (i < 2) {
                         bool found = Str8Split1(vtoken, '/', &before, &after);
                         if (!found) {
-                            PlatformLog(LLOG_FATAL, "Did not find '/' while parsing face vertex %d attribute %d: %.*s",
-                                        j, i, vtoken.len, vtoken.data);
+                            PLATFORM.Log(LLOG_FATAL, "Did not find '/' while parsing face vertex %d attribute %d: %.*s",
+                                         j, i, vtoken.len, vtoken.data);
                         }
                     } else {
                         before = vtoken;
@@ -877,41 +879,41 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
                     bool ok = false;
                     i32 idx = I32FromStr8(before, &ok);
                     if (!ok) {
-                        PlatformLog(LLOG_FATAL, "Failed to parse vertex %d attribute %d: %.*s", j, i, before.len,
-                                    before.data);
+                        PLATFORM.Log(LLOG_FATAL, "Failed to parse vertex %d attribute %d: %.*s", j, i, before.len,
+                                     before.data);
                     }
                     if (idx <= 0) {
-                        PlatformLog(LLOG_FATAL, "OBJ negative face vertex index values not supported: %.*s", before.len,
-                                    before.data);
+                        PLATFORM.Log(LLOG_FATAL, "OBJ negative face vertex index values not supported: %.*s",
+                                     before.len, before.data);
                     }
                     // obj file indexes are 0 based.
                     --idx;
                     switch (i) {
                         case 0: {
                             if (idx >= ArrLen(&verts)) {
-                                PlatformLog(LLOG_FATAL,
-                                            "Parsed face vertex index number %d is greater than vertex array length",
-                                            idx);
+                                PLATFORM.Log(LLOG_FATAL,
+                                             "Parsed face vertex index number %d is greater than vertex array length",
+                                             idx);
                             }
                             break;
                         }
                         case 1: {
                             if (idx >= ArrLen(&uvs)) {
-                                PlatformLog(LLOG_FATAL,
-                                            "Parsed face uv index number %d is greater than uv array length", idx);
+                                PLATFORM.Log(LLOG_FATAL,
+                                             "Parsed face uv index number %d is greater than uv array length", idx);
                             }
                             break;
                         }
                         case 2: {
                             if (idx >= ArrLen(&norms)) {
-                                PlatformLog(LLOG_FATAL,
-                                            "Parsed face normals index number %d is greater than normals array length",
-                                            idx);
+                                PLATFORM.Log(LLOG_FATAL,
+                                             "Parsed face normals index number %d is greater than normals array length",
+                                             idx);
                             }
                             break;
                         }
                         default: {
-                            PlatformLog(LLOG_FATAL, "Unknown iteration number %d while parsing face index", i);
+                            PLATFORM.Log(LLOG_FATAL, "Unknown iteration number %d while parsing face index", i);
                         }
                     }
                     face.face[j][i] = idx;
@@ -923,8 +925,8 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
 
             ArrPush(&faces, face);
         } else {
-            PlatformLog(LLOG_FATAL, "Unexpected peek string while parsing OBJ: %.*s", (int)peeks.len,
-                        (char*)peeks.data);
+            PLATFORM.Log(LLOG_FATAL, "Unexpected peek string while parsing OBJ: %.*s", (int)peeks.len,
+                         (char*)peeks.data);
         }
     }
 
@@ -1661,7 +1663,7 @@ static void LShaderInit(LShader* shader, const char* vsrc, const char* fsrc) {
         glGetShaderiv(shader->vid, GL_COMPILE_STATUS, &success);
         if (!success) {
             glGetShaderInfoLog(shader->vid, size, NULL, error);
-            PlatformLog(LLOG_ERROR, "Error compiling vertex shader: %s", error);
+            PLATFORM.Log(LLOG_ERROR, "Error compiling vertex shader: %s", error);
             Assert(false);
         }
     }
@@ -1675,7 +1677,7 @@ static void LShaderInit(LShader* shader, const char* vsrc, const char* fsrc) {
         glGetShaderiv(shader->fid, GL_COMPILE_STATUS, &success);
         if (!success) {
             glGetShaderInfoLog(shader->fid, size, NULL, error);
-            PlatformLog(LLOG_ERROR, "Error compiling fragment shader: %s", error);
+            PLATFORM.Log(LLOG_ERROR, "Error compiling fragment shader: %s", error);
             Assert(false);
         }
     }
@@ -2931,7 +2933,7 @@ LCORE bool TestAABB2DvsOBB2D2(AABB2D aabb2d, OBB2D obb2d, Vec2* normal, f32* dep
             // if (DEBUG) {
             //     breakpoint();
             // }
-            // PlatformLog(LLOG_DEBUG, "aabb2d vs obb2d: ith: %d axis %f %f separates", i, axis.x, axis.y);
+            // PLATFORM.Log(LLOG_DEBUG, "aabb2d vs obb2d: ith: %d axis %f %f separates", i, axis.x, axis.y);
             return false;
         }
 
@@ -2950,7 +2952,7 @@ LCORE bool TestAABB2DvsOBB2D2(AABB2D aabb2d, OBB2D obb2d, Vec2* normal, f32* dep
     // if (DEBUG) {
     //     breakpoint();
     // }
-    // PlatformLog(LLOG_DEBUG, "aabb2d vs obb collision: %d. normal %f %f. depth: %f", NUMBER, normal->x, normal->y,
+    // PLATFORM.Log(LLOG_DEBUG, "aabb2d vs obb collision: %d. normal %f %f. depth: %f", NUMBER, normal->x, normal->y,
     //             *depth);
     return true;
 }
@@ -3006,7 +3008,7 @@ LCORE bool TestOBB2DVsOBB2D(OBB2D a, OBB2D b, Vec2* normal, f32* depth) {
 
     // breakpoint();
     // DEBUG = true;
-    // PlatformLog(LLOG_DEBUG, "obb2d vs obb2d collision: %d. normal %f %f. depth: %f", NUMBER, normal->x, normal->y,
+    // PLATFORM.Log(LLOG_DEBUG, "obb2d vs obb2d collision: %d. normal %f %f. depth: %f", NUMBER, normal->x, normal->y,
     //             *depth);
 
     return true;
@@ -3179,7 +3181,7 @@ LCORE bool TestShapeVsShape(Shape* a, Shape* b, Collision* collision) {
                 }
                 default: {
                     // Collision not supported.
-                    PlatformLog(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
+                    PLATFORM.Log(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
                     break;
                 }
             }
@@ -3204,7 +3206,7 @@ LCORE bool TestShapeVsShape(Shape* a, Shape* b, Collision* collision) {
                 }
                 default: {
                     // Collision not supported.
-                    PlatformLog(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
+                    PLATFORM.Log(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
                     break;
                 }
             }
@@ -3229,7 +3231,7 @@ LCORE bool TestShapeVsShape(Shape* a, Shape* b, Collision* collision) {
                 }
                 default: {
                     // Collision not supported.
-                    PlatformLog(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
+                    PLATFORM.Log(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
                     break;
                 }
             }
@@ -3237,7 +3239,7 @@ LCORE bool TestShapeVsShape(Shape* a, Shape* b, Collision* collision) {
         }
         default: {
             // Collision not supported.
-            PlatformLog(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
+            PLATFORM.Log(LLOG_WARN, "Collision type between %d and %d not supported", a->type, b->type);
             break;
         }
     }
@@ -3578,7 +3580,7 @@ static void DrawTextBox(TextBox* textbox, Vec2 pos, Vec4 tint, TextAlign alignme
             break;
         }
         default: {
-            PlatformLog(LLOG_ERROR, "Unknown text alignment: %d", alignment);
+            PLATFORM.Log(LLOG_ERROR, "Unknown text alignment: %d", alignment);
             Assert(0);
         }
     }
@@ -4595,8 +4597,9 @@ LCORE Vec3 GridPosToWorld(Grid* grid, Vec3 pos) { return Vec3WTransform(pos, Gri
 LCORE TileId GridGetCursorHoverTileId(Grid* grid, GameControllerState* controller) {
     Mat4 world_to_grid = GridGetWorldToGrid(grid);
     Vec3 cursor_pos_grid = Vec3WTransform(Vec2ToVec3(controller->cursor_pos_world), world_to_grid);
-    // PlatformLog(LLOG_INFO, "cursor pos world %f %f", controller->cursor_pos_world.x, controller->cursor_pos_world.y);
-    // PlatformLog(LLOG_INFO, "cursor pos grid %f %f %f", cursor_pos_grid.x, cursor_pos_grid.y, cursor_pos_grid.z);
+    // PLATFORM.Log(LLOG_INFO, "cursor pos world %f %f", controller->cursor_pos_world.x,
+    // controller->cursor_pos_world.y); PLATFORM.Log(LLOG_INFO, "cursor pos grid %f %f %f", cursor_pos_grid.x,
+    // cursor_pos_grid.y, cursor_pos_grid.z);
 
     // In grid space, the integer coordinate like [0, 1] is the center of a grid position with the remaining space in
     // that tile spanning +/- 0.5 along each axis. So to get the actual tile coordinate of the tile the cursor is over
@@ -4607,12 +4610,12 @@ LCORE TileId GridGetCursorHoverTileId(Grid* grid, GameControllerState* controlle
 
     if (cursor_pos_grid.x < 0 || cursor_pos_grid.x >= grid->ncols || cursor_pos_grid.y < 0 ||
         cursor_pos_grid.y >= grid->nrows) {
-        // PlatformLog(LLOG_INFO, "Cursor <%f, %f> outside of grid, no tile selected", cursor_pos_grid.x,
+        // PLATFORM.Log(LLOG_INFO, "Cursor <%f, %f> outside of grid, no tile selected", cursor_pos_grid.x,
         // cursor_pos_grid.y);
         return (TileId){.r = -1, .c = -1, .height = -1};
     }
 
-    // PlatformLog(LLOG_INFO, "Tile r=%f, c=%f selected", cursor_pos_grid.y, cursor_pos_grid.x);
+    // PLATFORM.Log(LLOG_INFO, "Tile r=%f, c=%f selected", cursor_pos_grid.y, cursor_pos_grid.x);
     return TileIdFromVec3(cursor_pos_grid);
 }
 
@@ -4731,7 +4734,7 @@ Vec2 GameScreenToWorld2D(Vec2 pos_screen) {
     GameState* gstate = GetGameState();
     RenderState* rstate = GetRenderState();
 
-    // PlatformLog(LLOG_INFO, "Pos Screen %f %f", pos_screen.x, pos_screen.y);
+    // PLATFORM.Log(LLOG_INFO, "Pos Screen %f %f", pos_screen.x, pos_screen.y);
 
     Vec2 viewport_dims = Vec2Lit(rstate->screen_target.width, rstate->screen_target.height);
     Vec2 viewport_origin = Vec2Zero();
@@ -4742,7 +4745,7 @@ Vec2 GameScreenToWorld2D(Vec2 pos_screen) {
     pos_clip.x = ((pos_screen.x - viewport_origin.x) * (2.0f / viewport_dims.x)) - 1.0f;
     pos_clip.y = ((pos_screen.y - viewport_origin.y) * (2.0f / viewport_dims.y)) - 1.0f;
     pos_clip.z = 0.0f;
-    // PlatformLog(LLOG_INFO, "Pos clip %f %f %f", pos_clip.x, pos_clip.y, pos_clip.z);
+    // PLATFORM.Log(LLOG_INFO, "Pos clip %f %f %f", pos_clip.x, pos_clip.y, pos_clip.z);
 
     // Transform from clip to camera space and from camera to world.
     // TODO: Potentially if we are doing pixel perfect rendering (e.g. snapping camera pos + draw call positions at
@@ -4804,7 +4807,7 @@ LCORE void EntityCollideWorld(Entity* ea, CollisionArr* collisions) {
         info.normal = cc.normal;
         if (collides) {
             // if (TestFlag(ea->flags, EFLAG_PROJECTILE) || TestFlag(eb->flags, EFLAG_PROJECTILE)) {
-            //     PlatformLog(LLOG_INFO, "Collides id0=%d id1=%d", info.id0.idx, info.id1.idx);
+            //     PLATFORM.Log(LLOG_INFO, "Collides id0=%d id1=%d", info.id0.idx, info.id1.idx);
             // }
             // if (TestFlag(ea->flags, EFLAG_PROJECTILE) && TestFlag(eb->flags, EFLAG_PROJECTILE)) {
             //     breakpoint();
@@ -4981,7 +4984,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         break;
                     }
                     default: {
-                        PlatformLog(LLOG_ERROR, "Unknown phase change phase: %d", gstate->phase_to_be);
+                        PLATFORM.Log(LLOG_ERROR, "Unknown phase change phase: %d", gstate->phase_to_be);
                         Assert(0);
                     }
                 }
@@ -5002,7 +5005,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 break;
                             }
                             default: {
-                                PlatformLog(LLOG_ERROR, "Unknown playing phase: %d", PLAYING_PHASE_TO_BE);
+                                PLATFORM.Log(LLOG_ERROR, "Unknown playing phase: %d", PLAYING_PHASE_TO_BE);
                                 Assert(0);
                             }
                         }
@@ -5035,7 +5038,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                         hook_candidate = hook;
                                         break;
                                         // breakpoint();
-                                        // PlatformLog(LLOG_INFO, "collides %d", gstate->nframe);
+                                        // PLATFORM.Log(LLOG_INFO, "collides %d", gstate->nframe);
                                     }
                                 }
                             }
@@ -5046,7 +5049,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 if (controller->action_down.pressed) {
                                     PLAYER.hook_id = hook_candidate->id;
                                     hooked_first = true;
-                                    PlatformLog(LLOG_INFO, "PLAYER Y MOVEMENT: %0.2f", PLAYER_Y_MOVEMENT);
+                                    PLATFORM.Log(LLOG_INFO, "PLAYER Y MOVEMENT: %0.2f", PLAYER_Y_MOVEMENT);
                                     i32 score_inc = (((i32)PLAYER_Y_MOVEMENT) / 100) * 5;
                                     SCORE += score_inc;
 
@@ -5111,10 +5114,10 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                                 bool collides = false;
                                 if (player_max_x >= WALL_X_OFFSET) {
                                     collides = true;
-                                    // PlatformLog(LLOG_INFO, "Collide Right");
+                                    // PLATFORM.Log(LLOG_INFO, "Collide Right");
                                 } else if (player_min_x <= -WALL_X_OFFSET) {
                                     collides = true;
-                                    // PlatformLog(LLOG_INFO, "Collide left");
+                                    // PLATFORM.Log(LLOG_INFO, "Collide left");
                                 }
 
                                 if (collides) {
@@ -5174,7 +5177,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         break;
                     }
                     default: {
-                        PlatformLog(LLOG_ERROR, "Unknown playing phase: %d", PLAYING_PHASE_TO_BE);
+                        PLATFORM.Log(LLOG_ERROR, "Unknown playing phase: %d", PLAYING_PHASE_TO_BE);
                         Assert(0);
                     }
                 }
@@ -5290,7 +5293,7 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
             // static f64 TIMER = 0;
             // TIMER += dt;
             // if (TIMER > 3) {
-            //     PlatformLog(LLOG_INFO, "spawn");
+            //     PLATFORM.Log(LLOG_INFO, "spawn");
             //     TIMER = 0;
             //     Particle* particle = NewParticle();
             //     particle->color = LRED;
@@ -5568,6 +5571,8 @@ void MapPlatformToGameInput(PlatformInput* platform_input, GameInput* game_input
 bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     GameState* gstate = &GState;
 
+    PLATFORM = memory->platform;
+
     // Back hacky but thinks makes the most sense to have the game take the raw input and map it to the game semantic
     // input itself.
     GameInput input_value = {0};
@@ -5651,7 +5656,7 @@ bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
         // snprintf(_buffer, sizeof(_buffer) - 1, "%d\n", update_tick_count);
         // write(FD, _buffer, strlen(_buffer));
         if (false) {
-            PlatformLog(LLOG_WARN, "Simulated %d times for frame %d", update_tick_count, gstate->nframe);
+            PLATFORM.Log(LLOG_WARN, "Simulated %d times for frame %d", update_tick_count, gstate->nframe);
         }
     }
 
@@ -5666,7 +5671,7 @@ static bool TestFail = false;
 
 static void TAssert(bool result, const char* msg) {
     if (!result) {
-        PlatformLog(LLOG_ERROR, "Failed: %s", msg);
+        PLATFORM.Log(LLOG_ERROR, "Failed: %s", msg);
     }
 
     TestFail |= !result;
@@ -6293,15 +6298,15 @@ static void TestRand() {
 }
 
 static void TestL() {
-    PlatformLog(LLOG_INFO, "Running Tests");
+    PLATFORM.Log(LLOG_INFO, "Running Tests");
     TestMath();
     TestMemory();
     TestRand();
 
     if (TestFail) {
-        PlatformLog(LLOG_ERROR, "Failed tests!");
+        PLATFORM.Log(LLOG_ERROR, "Failed tests!");
         exit(1);
     }
 
-    PlatformLog(LLOG_INFO, "Tests Pass");
+    PLATFORM.Log(LLOG_INFO, "Tests Pass");
 }
