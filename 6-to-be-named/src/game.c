@@ -5519,7 +5519,7 @@ static i32 ComputeRenderToScreenScale(Vec2 render_dims, iVec2 screen_dims) {
     return width_scale;
 }
 
-void GameInit(GameMemory* memory, iVec2 screen_dims) {
+void GameInit(GameMemory* memory, iVec2 screen_dims, i32 target_fps) {
     GameState* gstate = &GState;
     TestL();
 
@@ -5533,7 +5533,7 @@ void GameInit(GameMemory* memory, iVec2 screen_dims) {
     gstate->render_dims = Vec2Lit(640, 360);
     gstate->render_to_screen_scale = ComputeRenderToScreenScale(gstate->render_dims, screen_dims);
 
-    gstate->target_fps = 60;
+    gstate->target_fps = target_fps;
     gstate->fixed_dt = Hz((f64)2.0 * (f64)gstate->target_fps);
 
     PlatformInit(gstate->target_fps);
