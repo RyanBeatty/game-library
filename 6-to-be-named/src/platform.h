@@ -260,9 +260,9 @@ static const SoundParams SOUND_PARAMS_ZERO = {.flags = 0, .limit = 0, .pitch = 1
 
 #define SoundParamsZero() SOUND_PARAMS_ZERO
 
-#define PlatformInitAudioDef(name) void(name)(byte * buffer, isize cap)
-PlatformInitAudioDef(PlatformInitAudio);
-typedef PlatformInitAudioDef(PlatformInitAudioFunc);
+// #define PlatformInitAudioDef(name) void(name)(byte * buffer, isize cap)
+// PlatformInitAudioDef(PlatformInitAudio);
+// typedef PlatformInitAudioDef(PlatformInitAudioFunc);
 
 #define PlatformClearSoundsDef(name) void(name)(void)
 PlatformClearSoundsDef(PlatformClearSounds);
@@ -303,7 +303,7 @@ typedef struct {
     PlatformInitFunc* Init;
 
     // Audio
-    PlatformInitAudioFunc* InitAudio;
+    // PlatformInitAudioFunc* InitAudio;
     PlatformClearSoundsFunc* ClearSounds;
     PlatformLoadSoundFunc* LoadSound;
     PlatformPlaySoundProFunc* PlaySoundPro;

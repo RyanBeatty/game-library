@@ -888,7 +888,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         .Init = PlatformInit,
 
         // Audio
-        .InitAudio = PlatformInitAudio,
+        // .InitAudio = PlatformInitAudio,
         .ClearSounds = PlatformClearSounds,
         .LoadSound = PlatformLoadSound,
         .PlaySoundPro = PlatformPlaySoundPro,
@@ -911,6 +911,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         isize cap = GB(4);
         memory.game_memory = NewArena(game_memory, cap);
+    }
+
+    // Platform init
+    {
+        isize sound_cap = GB(2);
+        byte* sound_buffer = New(&memory.game_memory, sound_cap, byte);
+
+        PlatformInitAudio(sound_buffer, sound_cap);
     }
 
     GameInit(&memory);

@@ -5533,10 +5533,6 @@ void GameInit(GameMemory* memory) {
                                  gstate->render_dims.y * gstate->render_to_screen_scale);
     PlatformInit(gstate->target_fps);
 
-    isize sound_cap = GB(2);
-    byte* sound_buffer = New(&gstate->perm, sound_cap, byte);
-
-    PlatformInitAudio(sound_buffer, sound_cap);
     InitFonts(gstate->render_to_screen_scale);
     ParticleSystemInit(&gstate->perm);
 
