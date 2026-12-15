@@ -725,7 +725,7 @@ static LMesh LoadMeshFromOBJ(Arena* perm, const char* filename) {
     faces.data = New(perm, faces.cap, OBJFace);
 
     Arena temp = *perm;
-    ByteBuffer buffer = PlatformReadFileBytes(&temp, filename);
+    ByteBuffer buffer = PLATFORM.ReadFileBytes(&temp, filename);
 
     Str8 str = Str8FromByteBuffer(buffer);
     buffer = (ByteBuffer){0};
