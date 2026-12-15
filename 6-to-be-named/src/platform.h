@@ -233,9 +233,9 @@ typedef struct {
     PlatformControllerState controllers[MAX_CONTROLLERS];
 } PlatformInput;
 
-#define PlatformInitDef(name) void(name)(u32 target_fps)
-LCORE PlatformInitDef(PlatformInit);
-typedef PlatformInitDef(PlatformInitFunc);
+// #define PlatformInitDef(name) void(name)(u32 target_fps)
+// LCORE PlatformInitDef(PlatformInit);
+// typedef PlatformInitDef(PlatformInitFunc);
 
 typedef u32 SoundId;
 
@@ -300,7 +300,7 @@ typedef PlatformReadFileBytesDef(PlatformReadFileBytesFunc);
 typedef struct {
     // General
     PlatformLogFunc* Log;
-    PlatformInitFunc* Init;
+    // PlatformInitFunc* Init;
 
     // Audio
     // PlatformInitAudioFunc* InitAudio;

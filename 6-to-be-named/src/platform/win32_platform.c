@@ -885,7 +885,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     PlatformApi platform = {
         .Log = PlatformLog,
-        .Init = PlatformInit,
+        // .Init = PlatformInit,
 
         // Audio
         // .InitAudio = PlatformInitAudio,
