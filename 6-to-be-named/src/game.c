@@ -5579,22 +5579,16 @@ bool GameTick(GameMemory* memory, PlatformInput* platform_input, f64 dt) {
     MapPlatformToGameInput(platform_input, &input_value);
     GameInput* input = &input_value;
 
-    gstate->screen_dims = platform_input->screen_dims;
-    i32 width_scale = gstate->screen_dims.x / gstate->render_dims.x;
-    i32 height_scale = gstate->screen_dims.y / gstate->render_dims.y;
-    Assert(width_scale == height_scale);
-    i32 screen_to_scale = width_scale;
-
     bool running = !input->controllers[0].action_quit.down;
 
     if (!memory->game_is_initialized) {
         GameInit2(memory);
-
-        gstate->render_to_screen_scale = screen_to_scale;
     }
 
-    Assert(screen_to_scale == gstate->render_to_screen_scale);
-    gstate->render_to_screen_scale = screen_to_scale;
+    gstate->screen_dims = platform_input->screen_dims;
+    i32 render_to_screen_scale = ComputeRenderToScreenScale(gstate->render_dims, gstate->screen_dims);
+    Assert(render_to_screen_scale == gstate->render_to_screen_scale);
+    gstate->render_to_screen_scale = render_to_screen_scale;
 
     // WIP: delta time snapping.
     // f64 target_dt = 1.0 / 60.0;
