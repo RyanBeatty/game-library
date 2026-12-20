@@ -49,6 +49,8 @@
 //
 #include "core.c"
 //
+#include "scene.c"
+//
 #include "game.c"
 
 // TODO: idk why but moving this to be any higher causing parsing error in game.c
