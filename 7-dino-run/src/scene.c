@@ -6,6 +6,9 @@
 #include "game.h"
 #endif
 
+typedef struct {
+} SceneState;
+
 static void SceneMainTick(GameState* gstate, GameInput* input) {
     static i32 SCORE = 0;
     static i32 HIGH_SCORE = 0;
@@ -16,9 +19,15 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
     GameControllerState* controller = GetController(input, 0);
 
+    SceneState* sstate = (SceneState*)gstate->scene_memory.memory;
+
     if (gstate->init) {
+        Assert(!gstate->scene_memory.initialized);
+        gstate->scene_memory.initialized = true;
+
         gstate->phase = GP_START_SCREEN;
     }
+    Assert(gstate->scene_memory.initialized);
 
     if (gstate->update) {
         // GamePhaseChange

@@ -4771,6 +4771,7 @@ static void GameStateLoadScene(GameState* gstate, SceneId sceneid) {
     gstate->debug_ever = false;
     gstate->timer = 0.0f;
     gstate->nframe = 0;
+    gstate->scene_memory.initialized = false;
 
     gstate->sceneid = sceneid;
     gstate->nextsceneid = gstate->sceneid;
