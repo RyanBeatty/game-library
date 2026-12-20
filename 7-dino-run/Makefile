@@ -58,6 +58,15 @@ SPRITE_GEN := $(SRC_DIRS)/generated/sprites.gen.c
 EXPORT_SPRITES = $(ASEPRITE) -b $(SPRITE_ASE) --script-param png=$(SPRITE_PNG) --script-param c=$(SPRITE_GEN) \
 	--script $(SPRITE_SCRIPT) && touch $(SPRITE_PNG)
 
+# assets/sounds/*.wav -> generated SOUND_LIST (see tools/gen_sound_list.awk).
+SOUNDS_DIR := assets/sounds
+SOUND_SCRIPT := tools/gen_sound_list.awk
+SOUND_GEN := $(SRC_DIRS)/generated/sounds.gen.c
+SOUND_WAVS := $(sort $(wildcard $(SOUNDS_DIR)/*.wav))
+# Remembers which .wav files SOUND_GEN was built from (sets SOUND_WAVS_PREV).
+SOUND_PREV := $(BUILD_DIR)/sounds.mk
+-include $(SOUND_PREV)
+
 # The final build step.
 $(BUILD_DIR)/$(TARGET_EXEC): $(OBJS) $(SPRITE_PNG)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS)
@@ -93,7 +102,22 @@ $(OBJS): $(SPRITE_GEN)
 .PHONY: sprites
 sprites: $(SPRITE_GEN) $(SPRITE_PNG)
 
-SOUNDS_DIR := assets/sounds
+# Timestamps can't show that a .wav was removed or renamed, so compare the list of names with last time's instead.
+# Make does that itself, so nothing is run when the list is unchanged. Editing a .wav's contents doesn't regenerate.
+$(SOUND_GEN): $(SOUND_SCRIPT)
+	@mkdir -p $(dir $@) $(BUILD_DIR)
+	@LC_ALL=C awk -f $(SOUND_SCRIPT) $@ $(SOUNDS_DIR)/*.wav
+	@echo 'SOUND_WAVS_PREV := $(SOUND_WAVS)' > $(SOUND_PREV)
+
+ifneq ($(SOUND_WAVS),$(SOUND_WAVS_PREV))
+$(SOUND_GEN): FORCE
+endif
+
+$(OBJS): $(SOUND_GEN)
+
+.PHONY: sounds FORCE
+sounds: $(SOUND_GEN)
+FORCE:
 
 mono:
 	@for f in $(SOUNDS_DIR)/*.wav; do \
