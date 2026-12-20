@@ -4727,8 +4727,6 @@ static i32 GameGetUpdateTicksThisFrame() {
     return gstate->update_ticks_this_frame;
 }
 
-i32 GameGetTargetFps() { return GetGameState()->target_fps; }
-
 // Converts a screen space position (assumes origin bottom left) to a 2d position in world space.
 Vec2 GameScreenToWorld2D(Vec2 pos_screen) {
     GameState* gstate = GetGameState();
