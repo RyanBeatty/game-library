@@ -4849,71 +4849,15 @@ static const RGBA COLOR_ROLES[COLOR_COUNT] = {[COLOR_NONE] = LBLACK,
 
 #define GetColor(role) (COLOR_ROLES[(role)])
 
-DEFINE_GEN_ID(Hook);
-typedef struct {
-    Vec3 pos;
-    Vec3 v;
-    Gfx gfx;
-
-    DEFINE_POOL_FIELDS(Hook);
-} Hook;
-DEFINE_POOL(Hook);
-
-static HookPool* GetHooks() {
-    static Hook HOOKS[256] = {0};
-    static HookPool HOOK_POOL = {0};
-    static bool ONCE = false;
-    if (!ONCE) {
-        ONCE = true;
-
-        HookPoolInit(&HOOK_POOL, HOOKS, ArraySizeOf(HOOKS));
-    }
-    return &HOOK_POOL;
-}
-
-typedef struct {
-    Vec3 pos;
-    Vec3 v;
-    Vec2 dims;
-    Gfx gfx;
-
-    HookId hook_id;
-} Ball;
-
-typedef struct {
-    Gfx gfx;
-    bool draw;
-} Rope;
-
-static Rope ROPES[4] = {0};
-
-static const f32 WALL_X_OFFSET = 100.0f;
-
-static void SpawnHookAt(HookPool* hooks, f32 y) {
-    f32 hook_x_bound = WALL_X_OFFSET - 20;
-
-    Hook* hook = HookPoolNew(hooks);
-    f32 x = f32randab(-hook_x_bound, hook_x_bound);
-    hook->pos = Vec3Lit(x, y, 0);
-}
-
 static void SceneMainTick(GameState* gstate, GameInput* input) {
     static i32 SCORE = 0;
     static i32 HIGH_SCORE = 0;
     static PlayingPhase PLAYING_PHASE = PP_PLAYING;
     static PlayingPhase PLAYING_PHASE_TO_BE = PP_PLAYING;
-    static Ball PLAYER = {0};
-    static const f32 WALL_WIDTH = 300;
-    static HookId HOOK_CANDIDATE = Hook_NULLID;
-    static f32 PLAYER_Y_MOVEMENT = 0.0f;
-    static f32 CAMERA_Y_OFFSET = 80.0f;
-    static f32 HOOK_Y_STEP = 40.0f;
 
     f64 dt = gstate->dt;
 
     GameControllerState* controller = GetController(input, 0);
-
-    HookPool* hooks = GetHooks();
 
     if (gstate->init) {
         gstate->phase = GP_START_SCREEN;
@@ -4928,35 +4872,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         break;
                     }
                     case GP_NEW_GAME: {
-                        SCORE = 0;
-                        HookPoolZero(hooks);
-                        HookId first_hook = Hook_NULLID;
-                        {
-                            Hook* hook = HookPoolNew(hooks);
-                            hook->pos = Vec3Zero();
-                            first_hook = hook->id;
-                        }
-
-                        Ball ball_zero = {0};
-                        PLAYER = ball_zero;
-                        PLAYER.pos.y = 20;
-                        f32 posns[] = {10, -10, 15, -15};
-                        PLAYER.pos.x += posns[i32randab(0, ArraySizeOf(posns) - 1)];
-                        PLAYER.hook_id = first_hook;
-
-                        i32 nhooks_to_generate = 20;
-                        f32 cur_y = 0;
-                        for (i32 i = 1; i < nhooks_to_generate; ++i) {
-                            cur_y += HOOK_Y_STEP;
-                            SpawnHookAt(hooks, cur_y);
-                        }
-
-                        PLAYER_Y_MOVEMENT = 0.0f;
-
-                        gstate->numbers = NewPopNumberPool(&gstate->perm, 4);
-
-                        gstate->camera.eye.y = PLAYER.pos.y + CAMERA_Y_OFFSET;
-
                         break;
                     }
                     case GP_GAME_OVER: {
@@ -5000,161 +4915,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                 switch (PLAYING_PHASE) {
                     case PP_PLAYING: {
-                        static Vec3 POS_PREV = {0};
-
-                        POS_PREV = PLAYER.pos;
-
-                        // player update
-                        {
-                            Hook* hook_candidate = NULL;
-                            {
-                                Shape player_shape_local = {0};
-                                ShapeSetCircle(&player_shape_local, CircleLit(Vec2Len(Vec2Lit(5, 5))));
-
-                                Shape hook_shape_local = {0};
-                                ShapeSetCircle(&hook_shape_local, CircleLit(28));
-
-                                Shape player_shape = ShapeTransform(&player_shape_local, Vec3LitAll(1), PLAYER.pos);
-                                for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
-                                    Shape hook_shape = ShapeTransform(&hook_shape_local, Vec3LitAll(1), hook->pos);
-                                    Collision collision = {0};
-                                    if (TestShapeVsShape(&player_shape, &hook_shape, &collision)) {
-                                        hook_candidate = hook;
-                                        break;
-                                        // breakpoint();
-                                        // PLATFORM.Log(LLOG_INFO, "collides %d", gstate->nframe);
-                                    }
-                                }
-                            }
-
-                            HOOK_CANDIDATE = Hook_NULLID;
-                            bool hooked_first = false;
-                            if (HookIdNull(PLAYER.hook_id) && hook_candidate) {
-                                if (controller->action_down.pressed) {
-                                    PLAYER.hook_id = hook_candidate->id;
-                                    hooked_first = true;
-                                    PLATFORM.Log(LLOG_INFO, "PLAYER Y MOVEMENT: %0.2f", PLAYER_Y_MOVEMENT);
-                                    i32 score_inc = (((i32)PLAYER_Y_MOVEMENT) / 100) * 5;
-                                    SCORE += score_inc;
-
-                                    PopNumber* number = PopNumberPoolNew(&gstate->numbers);
-                                    number->pos = hook_candidate->pos;
-                                    number->pos.y += 8;
-                                    number->pos.x += 5;
-                                    number->pos.z = PLAYER.pos.z + 1;
-                                    number->v = Vec3Lit(3.0f, 6.0f, 0);
-                                    number->fontsize = 6;
-                                    number->tint = GetColor(COLOR_POP_NUMBER);
-                                    number->lifetime = 1.0f;
-                                    number->value = score_inc;
-
-                                    PLATFORM.PlaySound(GetSound(SOUND_HOOKED), 0);
-                                } else {
-                                    HOOK_CANDIDATE = hook_candidate->id;
-                                }
-                            }
-
-                            Hook* hook = HookPoolGet(hooks, PLAYER.hook_id);
-                            bool launched = hook && !hooked_first && controller->action_down.pressed;
-                            // Movement.
-                            {
-                                Vec3 F = Vec3Zero();
-                                // gravity
-                                F = Vec3Add(F, Vec3Lit(0, -300, 0));
-
-                                // spring force
-                                if (hook != NULL) {
-                                    Vec3 target_offset = Vec3Sub(hook->pos, PLAYER.pos);
-
-                                    if (!launched) {
-                                        f32 k = 32.0f;
-                                        Vec3 spring_force = Vec3Scale(target_offset, k);
-                                        F = Vec3Add(F, spring_force);
-                                    } else {
-                                        // Instant change in velocity
-                                        PLAYER.v = Vec3Add(PLAYER.v, Vec3Scale(target_offset, 18.0f));
-                                    }
-                                }
-
-                                Vec3 acc = F;
-                                PLAYER.v = Vec3Add(PLAYER.v, Vec3Scale(acc, dt));
-
-                                // drag
-                                PLAYER.v = Vec3Scale(PLAYER.v, 1.0f / (1.0f + Vec3Len(PLAYER.v) * 0.001f * dt));
-
-                                PLAYER.pos = Vec3Add(PLAYER.pos, Vec3Scale(PLAYER.v, dt));
-                            }
-
-                            if (launched) {
-                                PLAYER.hook_id = Hook_NULLID;
-                                PLAYER_Y_MOVEMENT = 0.0f;
-                                PLATFORM.PlaySound(GetSound(SOUND_LAUNCH), 0);
-                            }
-
-                            {
-                                f32 player_min_x = PLAYER.pos.x - 5;
-                                f32 player_max_x = PLAYER.pos.x + 5;
-
-                                bool collides = false;
-                                if (player_max_x >= WALL_X_OFFSET) {
-                                    collides = true;
-                                    // PLATFORM.Log(LLOG_INFO, "Collide Right");
-                                } else if (player_min_x <= -WALL_X_OFFSET) {
-                                    collides = true;
-                                    // PLATFORM.Log(LLOG_INFO, "Collide left");
-                                }
-
-                                if (collides) {
-                                    PLAYER.pos = POS_PREV;
-                                    PLAYER.v.x *= -0.8;
-                                    PLATFORM.PlaySound(GetSound(SOUND_BUMP), 0);
-                                }
-                            }
-
-                            // Update hooks
-                            {
-                                f32 half_height = gstate->render_dims.y * 0.5f;
-
-                                f32 cur_max_y = F32_MIN;
-                                for (Hook* cur_hook = NULL; HookPoolNextActive(hooks, &cur_hook);) {
-                                    cur_max_y = f32max(cur_max_y, cur_hook->pos.y);
-                                }
-
-                                for (Hook* cur_hook = NULL; HookPoolNextActive(hooks, &cur_hook);) {
-                                    if (cur_hook->pos.y <= gstate->camera.eye.y - half_height) {
-                                        cur_hook->cleanup = true;
-                                        cur_max_y += HOOK_Y_STEP;
-                                        SpawnHookAt(hooks, cur_max_y);
-                                    }
-                                }
-                            }
-
-                            f32 y_movement = PLAYER.pos.y - POS_PREV.y;
-                            PLAYER_Y_MOVEMENT += f32max(y_movement, 0.0f);
-                        }
-
-                        // update Camera
-                        {
-                            Hook* hook = HookPoolGet(hooks, PLAYER.hook_id);
-
-                            // Maybe needs some more tweaking. like should there be a smaller zone where we don't
-                            // follow.
-                            LCamera* camera = &gstate->camera;
-                            if (PLAYER.pos.y >= camera->eye.y - CAMERA_Y_OFFSET && !hook) {
-                                // This should be smooth lerp.
-                                camera->eye.y = f32lerp(camera->eye.y, PLAYER.pos.y + CAMERA_Y_OFFSET, 0.03f);
-                            } else {
-                                camera->eye.y += 5.0f * dt;
-                            }
-                            gstate->camera.target.y = gstate->camera.eye.y;
-
-                            f32 half_height = gstate->render_dims.y * 0.5f;
-                            f32 killzone_buffer = 50.0f;
-                            if (PLAYER.pos.y <= camera->eye.y - (half_height + killzone_buffer)) {
-                                gstate->phase_to_be = GP_GAME_OVER;
-                            }
-                        }
-
                         break;
                     }
                     case PP_PRESSED: {
@@ -5164,74 +4924,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
                         PLATFORM.Log(LLOG_ERROR, "Unknown playing phase: %d", PLAYING_PHASE_TO_BE);
                         Assert(0);
                     }
-                }
-
-                // Update graphics
-                {
-                    PLAYER.gfx.pos = PLAYER.pos;
-                    PLAYER.gfx.dims = Vec2Lit(10, 10);
-                    PLAYER.gfx.orient = Mat4Identity();
-                    PLAYER.gfx.tint = GetColor(COLOR_PLAYER_BALL);
-                }
-
-                // for (isize i = 0; i < ArraySizeOf(ROPES); ++i) {
-                //     Rope* rope = &ROPES[i];
-                //     rope->gfx.pos = Vec3Lit(-30, 0, 0);  // Vec3Add(PLAYER.pos, Vec3Scale(dir, chunk * i));
-                //     // rope->gfx.pos.z = 1;         // Draw over the other entities.
-                //     rope->gfx.dims = Vec2Lit(10, 10);
-                //     rope->gfx.tint = LGREEN;
-                //     rope->gfx.orient = Mat4Identity();
-                //     rope->draw = true;
-                // }
-
-                Hook* player_hook = HookPoolGet(hooks, PLAYER.hook_id);
-                if (player_hook) {
-                    Vec3 offset = Vec3Sub(player_hook->pos, PLAYER.pos);
-                    f32 length = Vec3Len(offset);
-                    f32 chunk = length / ArraySizeOf(ROPES);
-                    Vec3 dir = Vec3Normalize(offset);
-
-                    for (isize i = 0; i < ArraySizeOf(ROPES); ++i) {
-                        Rope* rope = &ROPES[i];
-                        rope->gfx.pos = Vec3Add(PLAYER.pos, Vec3Scale(dir, chunk * i));
-                        rope->gfx.pos.z = 1;  // Draw over the other entities.
-                        rope->gfx.dims = Vec2Lit(2, 2);
-                        rope->gfx.tint = GetColor(COLOR_PLAYER_ROPE);
-                        rope->gfx.orient = Mat4Identity();
-                        rope->draw = true;
-                    }
-
-                } else {
-                    for (isize i = 0; i < ArraySizeOf(ROPES); ++i) {
-                        Rope* rope = &ROPES[i];
-                        rope->draw = false;
-                    }
-                }
-
-                for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
-                    hook->gfx.pos = hook->pos;
-                    hook->gfx.orient = Mat4Identity();
-                    hook->gfx.tint = GetColor(COLOR_HOOK);
-                    hook->gfx.dims = Vec2Lit(5, 5);
-                }
-
-                Hook* candidate_hook = HookPoolGet(hooks, HOOK_CANDIDATE);
-                if (candidate_hook) {
-                    // Shape player_shape_local = {0};
-                    // ShapeSetCircle(&player_shape_local, CircleLit(Vec2Len(Vec2Lit(5, 5))));
-
-                    // Shape hook_shape_local = {0};
-                    // ShapeSetCircle(&hook_shape_local, CircleLit(25));
-
-                    // // Give some buffer to when we highlight the hook candidate. We want to avoid the case where you
-                    // // need a frame perfect reaction to clicking to latch onto the hook.
-                    // Shape player_shape = ShapeTransform(&player_shape_local, Vec3LitAll(1), PLAYER.pos);
-                    // Shape hook_shape = ShapeTransform(&hook_shape_local, Vec3LitAll(1), candidate_hook->pos);
-                    // Collision collision = {0};
-                    // if (TestShapeVsShape(&player_shape, &hook_shape, &collision)) {
-                    // }
-
-                    candidate_hook->gfx.tint = GetColor(COLOR_HOOK_HIGHLIGHT);
                 }
 
                 break;
@@ -5258,36 +4950,8 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
             }
         }
 
-        {
-            // static bool ONCE = false;
-
-            // if (!ONCE) {
-            //     ONCE = true;
-            //     ParticleSource* source = NewParticleSource();
-            //     source->emission_rate = 50;
-            //     source->sample_radius = 50.0f;
-            //     source->sample_origin = Vec3Lit(0, -100, 0);
-            //     source->color = LGRAY;
-            //     source->scale = Vec3Lit(5, 5, 0);
-            //     source->lifetime = 0.3f;
-            //     source->fade_out_pct = 0.5f;
-            //     source->scale_out_pct = 0.8f;
-            // }
-
-            // static f64 TIMER = 0;
-            // TIMER += dt;
-            // if (TIMER > 3) {
-            //     PLATFORM.Log(LLOG_INFO, "spawn");
-            //     TIMER = 0;
-            //     Particle* particle = NewParticle();
-            //     particle->color = LRED;
-            //     particle->lifetime = 2.0f;
-            //     particle->scale = Vec3Lit(10, 10, 0);
-            // }
-        }
-
-        PopNumberPoolTick(&gstate->numbers, dt);
-        ParticleSystemTick(dt);
+        // PopNumberPoolTick(&gstate->numbers, dt);
+        // ParticleSystemTick(dt);
     }
 
     if (gstate->render) {
@@ -5302,23 +4966,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                 switch (gstate->phase) {
                     case GP_PLAYING: {
-                        DrawSpriteEx(*GetSprite(SPRITE_PLAYER_BALL), PLAYER.gfx.pos, Mat4Identity(), 1.0f,
-                                     PLAYER.gfx.tint);
-
-                        for (Hook* hook = NULL; HookPoolNextActive(hooks, &hook);) {
-                            // DrawQuad(hook->gfx.pos, hook->gfx.dims.x, hook->gfx.dims.y, hook->gfx.orient,
-                            //          hook->gfx.tint);
-                            DrawSpriteEx(*GetSprite(SPRITE_HOOK), hook->gfx.pos, hook->gfx.orient, 1.0f,
-                                         hook->gfx.tint);
-                        }
-
-                        for (isize i = 0; i < ArraySizeOf(ROPES); ++i) {
-                            if (ROPES[i].draw) {
-                                DrawQuad(ROPES[i].gfx.pos, ROPES[i].gfx.dims.x, ROPES[i].gfx.dims.y,
-                                         ROPES[i].gfx.orient, ROPES[i].gfx.tint);
-                            }
-                        }
-
                         break;
                     }
                     // Intentional fallthrough
@@ -5348,11 +4995,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
 
                 switch (gstate->phase) {
                     case GP_PLAYING: {
-                        // Black side walls.
-                        for (i32 i = 1; i >= -1; i -= 2) {
-                            DrawQuad(Vec3Lit(i * (WALL_X_OFFSET + 0.5f * WALL_WIDTH), 0, -1), WALL_WIDTH, 500,
-                                     Mat4Identity(), GetColor(COLOR_WALL));
-                        }
                         break;
                     }
                     // Intentional fallthrough
@@ -5444,7 +5086,6 @@ static void SceneMainTick(GameState* gstate, GameInput* input) {
     // Tick Cleanup
     PopNumberPoolCleanup(&gstate->numbers);
     ParticleSystemCleanup();
-    HookPoolCleanup(hooks);
 }
 
 ////////////////////////////////////////////////////////////
