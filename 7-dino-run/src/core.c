@@ -4640,6 +4640,22 @@ typedef enum {
     GP_COUNT,
 } GamePhase;
 
+#if defined(_MSC_VER)
+#define ALIGN(n) __declspec(align(n))
+#else
+#define ALIGN(n) __attribute__((aligned(n)))
+#endif
+
+typedef struct {
+    bool initialized;
+    isize cap;
+    // We are going with the "Casey" approach to scene state management. Much like how he has the platform allocate
+    // state for the game state so the platform doesn't need to "see" the GameState struct, we will do the same from the
+    // perspective of the scene NOTE: We need to align so that when we cast to SceneState, we won't have errors on some
+    // architectures. tbh this one came from google.
+    ALIGN(16) byte* memory;
+} SceneMemory;
+
 typedef struct GameState {
     /////////////////////////////////////////
     // Core fields
@@ -4693,6 +4709,7 @@ typedef struct GameState {
 
     PopNumberPool numbers;
 
+    SceneMemory scene_memory;
 } GameState;
 
 static GameState GState;
@@ -4765,39 +4782,6 @@ typedef enum {
     PS_NONE = 0,
     PS_COUNT,
 } PlayerState;
-
-LCORE void EntityCollideWorld(Entity* ea, CollisionArr* collisions) {
-    if (ShapeIsNull(&ea->shape)) {
-        return;
-    }
-    Shape pa = ShapeTransform(&ea->shape, ea->scale, ea->pos);
-
-    for (Entity* eb = ea; IncrementEntity(&eb);) {
-        if (ea == eb || ShapeIsNull(&eb->shape)) {
-            continue;
-        }
-
-        Shape pb = ShapeTransform(&eb->shape, eb->scale, eb->pos);
-
-        CollisionInfo info = {.id0 = ea->id, .id1 = eb->id};
-        Collision cc = {0};
-        bool collides = TestShapeVsShape(&pa, &pb, &cc);
-        info.depth = cc.depth;
-        info.normal = cc.normal;
-        if (collides) {
-            // if (TestFlag(ea->flags, EFLAG_PROJECTILE) || TestFlag(eb->flags, EFLAG_PROJECTILE)) {
-            //     PLATFORM.Log(LLOG_INFO, "Collides id0=%d id1=%d", info.id0.idx, info.id1.idx);
-            // }
-            // if (TestFlag(ea->flags, EFLAG_PROJECTILE) && TestFlag(eb->flags, EFLAG_PROJECTILE)) {
-            //     breakpoint();
-            // }
-            // TODO: Should I just continue on here? At the moment we detect all collisions, but need to
-            // verify that works if for say we collide with a wall that has multiple geometry entities
-            // inside of it
-            ArrPush(collisions, info);
-        }
-    }
-}
 
 typedef enum {
     PP_PLAYING = 0,

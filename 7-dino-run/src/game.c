@@ -89,6 +89,13 @@ void GameInit(GameMemory* memory, iVec2 screen_dims, i32 target_fps) {
 
     UIStateInit(&gstate->perm);
 
+    {
+        SceneMemory* scene_memory = &gstate->scene_memory;
+        scene_memory->initialized = false;
+        scene_memory->cap = MB(8);
+        scene_memory->memory = New(&gstate->perm, scene_memory->cap, byte);
+    }
+
     // FD = open("frame_updates.tx", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     // Assert(FD != -1);
 }
