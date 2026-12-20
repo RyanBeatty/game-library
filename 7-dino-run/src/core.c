@@ -4817,7 +4817,7 @@ typedef struct {
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Section: Game
 
-// Seed: 669176816
+// TODO: We need to get this to generate in the future
 #define COLOR_LIST                \
     COLORX(PLAYER_BALL, 0xFF004D) \
     COLORX(WALL, 0x000000)        \
