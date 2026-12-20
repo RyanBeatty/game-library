@@ -2,19 +2,16 @@
 #include "game.h"
 
 #include <dirent.h>
-#include <errno.h>
-#include <math.h>
 #include <platform.h>
 #include <shared.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
 
 #include "base.h"
 #include "core.c"
 #include "glad.h"
-#include "stb_truetype.h"
 #endif
+
+// This file should really only contain the interface the game needs to implement for the platform layer to call the
+// game (plus helpers)
 
 // static i32 FD;
 
